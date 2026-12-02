@@ -20,6 +20,16 @@
 
 **Uthibitisho wa migration:** ilijaribiwa kwa Postgres 17 ya ndani (mock ya Supabase: roles, `auth.uid()`, `storage.foldername`, `has_role`) mara mbili (idempotency), kisha RLS: kiongozi A aliona ombi lake pekee, hakuweza kuandika jibu kwa ombi la idara B, na `track_request_replies` ilirudisha jibu kwa anon.
 
+**Hali ya database hai (imepimwa 2026-12-02 kwa publishable key):**
+- Zilizopo: `request_replies` (na `reply_type`/`author_id`), `can_manage_request(p_kind,p_id)`, `track_request_replies(p_query)`, `track_lookup`, `has_role`.
+- Hazipo: `leaders.user_id`, `leaders.department_id`, `request_stage_history`, `request_approvals`, `student_overview`, `my_leader_application`.
+- Hivyo `APPLY_PENDING_MIGRATIONS.sql` (20261021110000 + 20261021120000 + 20261021160000) LAZIMA iendeshwe kwanza, kisha `20261202130000_department_leader_workspace.sql`.
+- Kwa urahisi, `APPLY_LEADER_WORKSPACE.sql` (root) inaunganisha zote mbili kwa mpangilio. Endesha faili hilo lote kwenye SQL Editor.
+
+**Kupima RPC kwa PostgREST:** majina ya parameters ni muhimu. `can_manage_request` hutumia `p_kind` na `p_id` (si `p_request_id`); `track_request_replies` hutumia `p_query`; `student_overview` hutumia `_registration_number`. Parameter isiyo sahihi hurudisha 404 `PGRST202` hata kama function ipo.
+
+**Kusukuma GitHub:** tokens za mazingira (`GITHUB_TOKEN`, `OH_GIT_CREDENTIAL_ACCESS_TOKEN_GITHUB`, `github-2`) ni read-only; `POST /git/refs` na `git push` hurudisha 403 `Resource not accessible by integration`. Commit za kazi hii zinaweza kubaki local; tumia classic PAT yenye `repo` kusukuma.
+
 ## MUMSO AI: inafanya kazi BILA tokeni kupitia Pollinations (imetumika 2026-10-21)
 Mnyororo wa njia katika `src/lib/mum-ai.functions.ts` (server fn `askMumAI`):
 1. **Lovable Gateway** (`src/lib/ai-gateway.server.ts`, `askLovableAi`) — hutumika tu kama `LOVABLE_API_KEY` ipo.
