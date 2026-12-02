@@ -4,7 +4,10 @@
 -- Sehemu 1: migrasheni zilizokuwa pending (umiliki wa viongozi,
 --           ministry workspace, stationery workspace, n.k.)
 -- Sehemu 2: department leader workspace (maombi, majibu, barua)
+-- Transaction moja: kama hatua yoyote itashindwa, hakuna kinachobadilika.
 -- ============================================================
+
+BEGIN;
 
 -- MUMSO: migrasheni 5 ambazo HAZIJATUMIKA kwenye database.
 -- Project: gmmidfajxztdfpaogqqf
@@ -16,7 +19,6 @@
 --   drizzle/0004 (request_replies, can_manage_request, track_request_replies),
 --   drizzle/0005 (students.latitude/longitude), supabase/20260918004943 (track_*).
 
-BEGIN;
 
 -- ============================================================
 -- 20261021110000_leader_page_ownership.sql
@@ -1165,7 +1167,6 @@ COMMENT ON FUNCTION public.student_overview(text) IS
 -- Washa MUMSO AI. Widget hufanya kazi bila ufunguo wowote (Pollinations).
 UPDATE public.service_status SET enabled = true WHERE key = 'ai';
 
-COMMIT;
 
 -- ============================================================
 -- SEHEMU 2: 20261202130000_department_leader_workspace.sql
@@ -1554,3 +1555,5 @@ COMMENT ON FUNCTION public.can_manage_request(text, uuid) IS
   'Je, mtumiaji anaweza kusimamia ombi hili? Admin: yote; kiongozi: idara yake pekee.';
 COMMENT ON FUNCTION public.can_read_request_history(text, uuid) IS
   'Je, mtumiaji anaweza kusoma historia ya hatua za ombi hili?';
+
+COMMIT;
