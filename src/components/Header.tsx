@@ -73,10 +73,10 @@ export function Header() {
       <div className="page-shell py-2">
         <div className="brand-strip flex items-center justify-between gap-3 py-2 md:gap-8">
           {settings?.logo_url ? (
-            <img src={logoUrl ?? settings.logo_url} alt="MUMSO" className="h-14 w-14 md:h-20 md:w-20 shrink-0 rounded-xl object-contain bg-background p-1 shadow-sm" />
+            <img src={logoUrl ?? settings.logo_url} alt="MUMSO" className="h-10 w-10 md:h-12 md:w-12 shrink-0 rounded-xl border border-border/60 bg-white object-contain p-1 shadow-sm" />
           ) : (
-            <span className="flex h-14 w-14 md:h-20 md:w-20 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <GraduationCap className="h-7 w-7" />
+            <span className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <GraduationCap className="h-5 w-5" />
             </span>
           )}
           <Link to="/" className="flex-1 text-center font-bold text-primary uppercase tracking-wide leading-tight text-[13px] sm:text-base md:text-xl">
@@ -84,10 +84,10 @@ export function Header() {
             <span className="sm:hidden"> </span>{t("site.org_line2")}
           </Link>
           {settings?.mum_logo_url ? (
-            <img src={mumLogoUrl ?? settings.mum_logo_url} alt="MUM" className="h-14 w-14 md:h-20 md:w-20 shrink-0 rounded-xl object-contain bg-background p-1 border border-border shadow-sm" />
+            <img src={mumLogoUrl ?? settings.mum_logo_url} alt="MUM" className="h-10 w-10 md:h-12 md:w-12 shrink-0 rounded-xl border border-border/60 bg-white object-contain p-1 shadow-sm" />
           ) : (
-            <span className="flex h-14 w-14 md:h-20 md:w-20 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground border border-border">
-              <GraduationCap className="h-7 w-7" />
+            <span className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-secondary-foreground">
+              <GraduationCap className="h-5 w-5" />
             </span>
           )}
         </div>

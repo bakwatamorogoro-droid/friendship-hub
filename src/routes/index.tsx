@@ -140,7 +140,6 @@ function Index() {
       <section className="relative overflow-hidden bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)]">
         <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 top-10 h-96 w-96 rounded-full bg-sky-300/20 blur-3xl" />
-        <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:26px_26px]" />
         <div className="page-shell relative grid items-center gap-10 py-16 pb-28 md:py-24 md:pb-36 lg:grid-cols-2">
           <div className="text-cyan-50">
             <span className="mb-4 inline-block rounded-full bg-cyan-300/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-cyan-100 shadow-lg ring-1 ring-cyan-200/30 backdrop-blur">
@@ -178,7 +177,7 @@ function Index() {
           </div>
           <div className="relative">
             <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-tr from-cyan-400/25 via-sky-300/10 to-transparent blur-2xl" />
-            <div className="cine-sheen relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-cyan-200/20 bg-cyan-950/30 p-2 shadow-[0_30px_80px_-20px_rgba(8,47,73,0.75)] backdrop-blur-xl">
+            <div className="cine-sheen relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-cyan-200/20 bg-white/10 p-2 shadow-[0_30px_80px_-20px_rgba(8,47,73,0.55)] backdrop-blur-xl">
               <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-[radial-gradient(circle_at_50%_40%,rgba(34,211,238,0.18),transparent_70%)]">
                 {heroImages.length === 0 && (
                   <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-cyan-950/60" />
@@ -193,7 +192,6 @@ function Index() {
                     }`}
                   />
                 ))}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cyan-950/60 via-transparent to-cyan-900/20" />
                 <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-cyan-950/60 px-3 py-1.5 ring-1 ring-cyan-300/30 backdrop-blur">
                   <span className="avatar-ring h-2 w-2 rounded-full bg-cyan-300" />
                   <span className="text-[11px] font-bold uppercase tracking-widest text-cyan-50">
@@ -352,7 +350,6 @@ function PresidentBanner() {
     <section className="page-shell pt-14">
       <div className="relative overflow-hidden rounded-[2rem] border border-cyan-200/60 bg-[linear-gradient(135deg,#062c3e_0%,#0b4f6c_45%,#0e7490_100%)] text-white shadow-[0_30px_80px_-30px_rgba(8,47,73,0.55)]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(34,211,238,0.25),transparent_45%)]" />
-        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle_at_85%_15%,white_1px,transparent_1px)] [background-size:22px_22px]" />
         <div className="relative grid items-center gap-8 p-7 md:grid-cols-[220px_1fr] md:p-10">
           <div className="mx-auto md:mx-0">
             {photo ? (
@@ -470,28 +467,28 @@ function NewsSection() {
 function LinkCard({ l }: { l: any }) {
   const img = useResolvedUrl(l.image_url);
   return (
-    <a href={l.url} target="_blank" rel="noreferrer noopener" className="link-card group">
-      <div className="link-card-media">
+    <a
+      href={l.url}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="group flex items-center gap-4 rounded-2xl border border-cyan-100/80 bg-white p-4 shadow-[0_18px_50px_-40px_rgba(8,145,178,0.45)] transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-[0_22px_60px_-40px_rgba(8,145,178,0.6)]"
+    >
+      <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-cyan-100 bg-cyan-50/50 p-1.5">
         {img ? (
-          <img src={img} alt={l.label} loading="lazy" />
+          <img src={img} alt={l.label} loading="lazy" className="h-full w-full object-contain" />
         ) : (
-          <div className="grid h-full w-full place-items-center text-primary-foreground">
-            <LinkIcon className="h-10 w-10 opacity-90" />
-          </div>
+          <LinkIcon className="h-6 w-6 text-cyan-700" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
       </div>
-      <div className="link-card-body">
-        <div className="min-w-0">
-          <p className="truncate text-base font-bold text-foreground transition group-hover:text-primary">
-            {l.label}
-          </p>
-          {l.description && (
-            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{l.description}</p>
-          )}
-        </div>
-        <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-bold text-foreground transition group-hover:text-cyan-700">
+          {l.label}
+        </p>
+        {l.description && (
+          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{l.description}</p>
+        )}
       </div>
+      <ExternalLink className="h-4 w-4 shrink-0 text-cyan-600 transition group-hover:translate-x-0.5" />
     </a>
   );
 }

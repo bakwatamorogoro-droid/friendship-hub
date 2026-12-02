@@ -11,6 +11,14 @@ import { useI18n } from "@/lib/i18n";
 const regToEmail = (reg: string) =>
   `${reg.toLowerCase().replace(/[^a-z0-9]/g, "-")}@leader.mumso.local`;
 
+const ADMIN_EMAIL = "mumso@mumso.local";
+
+const resolveIdentifier = (value: string) => {
+  const v = value.trim();
+  if (v.toLowerCase() === "mumso") return ADMIN_EMAIL;
+  return v.includes("@") ? v : regToEmail(v);
+};
+
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
@@ -35,8 +43,8 @@ function LoginPage() {
   const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    // Viongozi wanaingia kwa REG namba (bila `@`)
-    const identifier = email.includes("@") ? email : regToEmail(email);
+    // Admin anaweza kuingia kwa jina `MUMSO`; viongozi kwa REG namba (bila `@`).
+    const identifier = resolveIdentifier(email);
     const { data: si, error } = await supabase.auth.signInWithPassword({
       email: identifier,
       password,
@@ -78,6 +86,11 @@ function LoginPage() {
     <div className="page-shell page-shell-narrow py-14" style={{ maxWidth: "28rem" }}>
       <div className="mgmt-hero mb-6">
         <div className="mgmt-hero-inner text-center">
+          <img
+            src="/mumso-logo.jpg"
+            alt="MUMSO"
+            className="mx-auto mb-4 h-16 w-16 rounded-2xl border border-white/25 bg-white object-contain p-1 shadow-lg"
+          />
           <span className="mgmt-chip mx-auto">
             <ShieldCheck className="h-3.5 w-3.5" />
             {t("login.badge")}
@@ -94,7 +107,7 @@ function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              placeholder="admin@mfano.com au MUM/BA/2023/001"
+              placeholder="MUMSO au admin@mfano.com au REG Namba"
             />
           </div>
           <div className="space-y-2">

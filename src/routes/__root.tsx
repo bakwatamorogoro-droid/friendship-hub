@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "icon", type: "image/jpeg", href: "/mumso-logo.jpg" },
     ],
   }),
   shellComponent: RootShell,
@@ -154,6 +154,7 @@ function RootComponent() {
           className={`flex min-h-screen flex-col bg-background ${formOnly ? "service-form-page" : ""}`}
         >
           <RouteLoadingBar />
+          <SplashScreen />
           <PageLoadingOverlay />
           <MaintenanceGate />
           {management ? null : formOnly ? (
@@ -265,16 +266,33 @@ function PageLoadingOverlay() {
   return (
     <div className="page-loader-overlay">
       <div className="flex flex-col items-center">
-        <div className="page-loader-ring" />
-        <div className="page-loader-dots">
-          <span />
-          <span />
-          <span />
+        <div className="page-loader-logo-wrap">
+          <span className="page-loader-logo-ring" />
+          <img src="/mumso-logo.jpg" alt="MUMSO" className="page-loader-logo" />
         </div>
         <p className="mt-4 text-sm font-medium tracking-wide text-muted-foreground">
           {t("common.loading_page")}
         </p>
       </div>
+    </div>
+  );
+}
+
+function SplashScreen() {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setDone(true), 1900);
+    return () => clearTimeout(timer);
+  }, []);
+  if (done) return null;
+  return (
+    <div className="splash-screen" aria-hidden>
+      <div className="splash-logo-wrap">
+        <span className="splash-ring" />
+        <img src="/mumso-logo.jpg" alt="" className="splash-logo" />
+      </div>
+      <p className="splash-title">MUMSO</p>
+      <p className="splash-sub">Muslim University of Morogoro Students Organization</p>
     </div>
   );
 }

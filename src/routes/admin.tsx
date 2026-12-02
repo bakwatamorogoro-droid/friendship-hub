@@ -727,6 +727,78 @@ function AdminPage() {
             )}
             <div className="flex-1 min-w-0 w-full">
               <TabsContent value="dashibodi">
+                <form
+                  onSubmit={addCategory}
+                  className="mb-6 overflow-hidden rounded-2xl border border-cyan-100 bg-gradient-to-br from-white via-cyan-50/60 to-white p-5 shadow-[0_20px_60px_-45px_rgba(8,145,178,0.55)]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-700">
+                        Quick add
+                      </p>
+                      <h2 className="mt-1 text-lg font-bold text-foreground">Ongeza Fomu Mpya</h2>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold text-cyan-800">
+                        Inaonekana kwa wanafunzi
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setActiveTab("leaders")}
+                      >
+                        <UserPlus className="mr-1 h-4 w-4" /> Sajili Kiongozi
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid gap-3 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Jina la Fomu</Label>
+                      <Input
+                        placeholder="Mf. Ombi la Mkopo, Malalamiko ya Bweni..."
+                        value={newCat.label}
+                        onChange={(e) => setNewCat({ ...newCat, label: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Huduma</Label>
+                      <select
+                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        value={newCat.service_key}
+                        onChange={(e) => setNewCat({ ...newCat, service_key: e.target.value })}
+                      >
+                        {services.map((s) => (
+                          <option key={s.key} value={s.key}>
+                            {s.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Idara</Label>
+                      <select
+                        className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                        value={isAdmin ? newCat.department_id : (myDeptId ?? "")}
+                        onChange={(e) =>
+                          setNewCat({ ...newCat, department_id: e.target.value })
+                        }
+                        disabled={!isAdmin}
+                      >
+                        {isAdmin && <option value="">— Fomu ya jumla —</option>}
+                        {(isAdmin ? depts : depts.filter((d) => d.id === myDeptId)).map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700">
+                      <Plus className="mr-1 h-4 w-4" /> Ongeza
+                    </Button>
+                  </div>
+                </form>
                 {isAdmin ? (
                   <ManagementOverview
                     isAdmin={isAdmin}

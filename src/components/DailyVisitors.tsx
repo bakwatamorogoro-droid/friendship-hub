@@ -62,17 +62,17 @@ export function DailyVisitors() {
   const today = rows?.at(-1);
   const max = Math.max(1, ...(rows ?? []).map((r) => Number(r.visitors)));
   return (
-    <section aria-label={t("visitors.aria")} className="border-y border-border bg-secondary/30 section-y-sm">
+    <section aria-label={t("visitors.aria")} className="border-y border-cyan-100/70 bg-white/60 section-y-sm">
       <div className="page-shell grid gap-8 md:grid-cols-[1fr_1.3fr] md:items-center">
         <div>
-          <div className="flex items-center gap-2 text-primary"><Users className="h-5 w-5" /><h2 className="text-lg font-bold">{t("visitors.title")}</h2></div>
+          <div className="flex items-center gap-2 text-cyan-700"><Users className="h-5 w-5" /><h2 className="text-lg font-bold">{t("visitors.title")}</h2></div>
           <div className="mt-4 flex items-end gap-4"><p data-testid="daily-visitors" className="min-w-20 text-5xl font-bold text-foreground">{error ? "—" : today ? <AnimatedNumber value={Number(today.visitors)} /> : "…"}</p><p className="pb-1 text-sm text-muted-foreground">{t("visitors.today")}<br /><span className="text-xs">{t("visitors.eat")}</span></p></div>
-          <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground"><Activity className="h-3.5 w-3.5 text-primary" />{error ? t("visitors.unavailable") : t("visitors.one_per_day")}</p>
+          <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground"><Activity className="h-3.5 w-3.5 text-cyan-600" />{error ? t("visitors.unavailable") : t("visitors.one_per_day")}</p>
         </div>
         <div>
           <h3 className="mb-4 text-sm font-semibold text-foreground">{t("visitors.last7")}</h3>
           <div className="grid h-36 grid-cols-7 items-end gap-2 sm:gap-4">
-            {(rows ?? []).map((row) => <div key={row.day} className="flex h-full min-w-0 flex-col items-center justify-end gap-2"><span className="text-xs font-semibold tabular-nums text-foreground">{row.visitors}</span><div className="flex h-24 w-full items-end overflow-hidden rounded-t-md bg-primary/5"><svg viewBox="0 0 10 100" preserveAspectRatio="none" className="visitor-bar h-full w-full text-primary" aria-hidden="true"><rect x="0" y={100 - Number(row.visitors) / max * 100} width="10" height={Number(row.visitors) / max * 100} fill="currentColor" /></svg></div><span className="text-[10px] text-muted-foreground">{new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(`${row.day}T12:00:00Z`))}</span></div>)}
+            {(rows ?? []).map((row) => <div key={row.day} className="flex h-full min-w-0 flex-col items-center justify-end gap-2"><span className="text-xs font-semibold tabular-nums text-foreground">{row.visitors}</span><div className="flex h-24 w-full items-end overflow-hidden rounded-t-md bg-cyan-50"><svg viewBox="0 0 10 100" preserveAspectRatio="none" className="visitor-bar h-full w-full text-cyan-600" aria-hidden="true"><rect x="0" y={100 - Number(row.visitors) / max * 100} width="10" height={Number(row.visitors) / max * 100} fill="currentColor" /></svg></div><span className="text-[10px] text-muted-foreground">{new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(`${row.day}T12:00:00Z`))}</span></div>)}
           </div>
         </div>
       </div>

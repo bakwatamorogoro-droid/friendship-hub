@@ -107,7 +107,7 @@ export function AdminNavigation({
   return (
     <aside className={`management-sidebar ${collapsed ? "is-collapsed" : ""}`}>
       <div className="flex h-20 items-center gap-3 border-b border-sidebar-border px-4">
-        <img src="/favicon.png" alt="MUMSO" className="h-9 w-9 shrink-0 object-contain" />
+        <img src="/mumso-logo.jpg" alt="MUMSO" className="h-10 w-10 shrink-0 rounded-xl border border-sidebar-border bg-white object-contain p-0.5" />
         {!collapsed && (
           <div className="min-w-0">
             <p className="truncate text-lg font-bold">MUMSO</p>
