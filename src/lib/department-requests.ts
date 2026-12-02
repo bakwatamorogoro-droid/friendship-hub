@@ -26,9 +26,11 @@ type Row = Record<string, any>;
 export function buildDepartmentRequests(
   submissions: Row[],
   challenges: Row[],
+  departmentId?: string | null,
 ): DepartmentRequest[] {
+  const inDepartment = (r: Row) => !departmentId || r.department_id === departmentId;
   const rows: DepartmentRequest[] = [
-    ...submissions.map((r) => ({
+    ...submissions.filter(inDepartment).map((r) => ({
       id: String(r.id),
       kind: "idara" as const,
       studentName: r.full_name ?? "Mwanafunzi",
@@ -43,7 +45,7 @@ export function buildDepartmentRequests(
       attachmentUrl: r.attachment_url ?? null,
       attachmentName: r.attachment_name ?? null,
     })),
-    ...challenges.map((r) => ({
+    ...challenges.filter(inDepartment).map((r) => ({
       id: String(r.id),
       kind: "changamoto" as const,
       studentName: r.full_name ?? "Mwanafunzi",

@@ -73,8 +73,8 @@ export function MinistryWorkspace({
   const [section, setSection] = useState<Section>("maombi");
   const deptName = role.departmentName ?? t("mw.my_ministry");
   const requests = useMemo(
-    () => buildDepartmentRequests(deptSubs, challenges),
-    [deptSubs, challenges],
+    () => buildDepartmentRequests(deptSubs, challenges, role.departmentId),
+    [deptSubs, challenges, role.departmentId],
   );
 
   const sections: Array<{
