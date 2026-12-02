@@ -137,24 +137,31 @@ function Index() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-[oklch(0.32_0.11_155)]">
-        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:24px_24px]" />
-        <div className="page-shell relative grid items-center gap-10 py-14 md:py-20 lg:grid-cols-2">
-          <div className="text-primary-foreground">
-            <span className="mb-4 inline-block rounded-full bg-accent/90 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.1em] text-accent-foreground shadow-lg backdrop-blur">
+      <section className="relative overflow-hidden bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)]">
+        <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 top-10 h-96 w-96 rounded-full bg-sky-300/20 blur-3xl" />
+        <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:26px_26px]" />
+        <div className="page-shell relative grid items-center gap-10 py-16 pb-28 md:py-24 md:pb-36 lg:grid-cols-2">
+          <div className="text-cyan-50">
+            <span className="mb-4 inline-block rounded-full bg-cyan-300/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-cyan-100 shadow-lg ring-1 ring-cyan-200/30 backdrop-blur">
               {t("home.welcome")}
             </span>
-            <h1 className="text-[2.6rem] font-black leading-[1.04] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="text-[2.6rem] font-black leading-[1.04] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
               {t("home.hero_1")} <br />
-              <span className="text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.35)]">MUMSO</span>
+              <span className="bg-gradient-to-r from-cyan-200 via-white to-sky-200 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(34,211,238,0.35)]">
+                MUMSO
+              </span>
             </h1>
-            <div className="mt-4 text-lg md:text-xl font-medium text-primary-foreground/95 max-w-xl min-h-[3rem]">
+            <div className="mt-4 min-h-[3rem] max-w-xl text-lg font-medium text-cyan-50/95 md:text-xl">
               <Typewriter />
             </div>
-            <p className="mt-4 text-primary-foreground/85 max-w-xl">{t("home.intro")}</p>
+            <p className="mt-4 max-w-xl text-cyan-50/80">{t("home.intro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/huduma">
-                <Button size="lg" variant="secondary" className="font-semibold shadow-lg">
+                <Button
+                  size="lg"
+                  className="bg-cyan-300 font-semibold text-cyan-950 shadow-lg shadow-cyan-950/30 hover:bg-cyan-200"
+                >
                   {t("home.cta_service")} <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
@@ -162,7 +169,7 @@ function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="bg-transparent border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground hover:text-primary"
+                  className="border-cyan-200/50 bg-transparent font-semibold text-cyan-50 hover:bg-cyan-50 hover:text-cyan-950"
                 >
                   {t("home.cta_loan")}
                 </Button>
@@ -170,55 +177,73 @@ function Index() {
             </div>
           </div>
           <div className="relative">
-            <div className="cine-sheen relative aspect-[4/3] rounded-3xl overflow-hidden border-4 border-white/20 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]">
-              {heroImages.length === 0 && (
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/40 to-primary" />
-              )}
-              {heroImages.map((src, i) => (
-                <img
-                  key={i}
-                  src={src}
-                  alt="MUM Campus"
-                  className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-[1400ms] ease-in-out ${
-                    i === slide ? `opacity-100 cine-${i % 3}` : "opacity-0"
-                  }`}
-                />
-              ))}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20 pointer-events-none" />
-              <div className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur">
-                <span className="h-2 w-2 rounded-full bg-red-500 avatar-ring" />
-                <span className="text-[11px] font-bold uppercase tracking-widest text-white">
-                  MUMSO LIVE
-                </span>
-              </div>
-              <div className="absolute bottom-3 right-3 flex items-center gap-2">
-                {logo && (
+            <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-tr from-cyan-400/25 via-sky-300/10 to-transparent blur-2xl" />
+            <div className="cine-sheen relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-cyan-200/20 bg-cyan-950/30 p-2 shadow-[0_30px_80px_-20px_rgba(8,47,73,0.75)] backdrop-blur-xl">
+              <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-[radial-gradient(circle_at_50%_40%,rgba(34,211,238,0.18),transparent_70%)]">
+                {heroImages.length === 0 && (
+                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-cyan-950/60" />
+                )}
+                {heroImages.map((src, i) => (
                   <img
-                    src={logo}
+                    key={i}
+                    src={src}
                     alt="MUMSO"
-                    className="h-11 w-11 rounded-xl border-2 border-white/60 bg-white/90 object-contain p-0.5 shadow-lg"
+                    className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-[1400ms] ease-in-out ${
+                      i === slide ? `opacity-100 cine-${i % 3}` : "opacity-0"
+                    }`}
                   />
-                )}
-                {mumLogo && (
-                  <img
-                    src={mumLogo}
-                    alt="MUM"
-                    className="h-11 w-11 rounded-xl border-2 border-white/60 bg-white/90 object-contain p-0.5 shadow-lg"
-                  />
-                )}
+                ))}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-cyan-950/60 via-transparent to-cyan-900/20" />
+                <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-cyan-950/60 px-3 py-1.5 ring-1 ring-cyan-300/30 backdrop-blur">
+                  <span className="avatar-ring h-2 w-2 rounded-full bg-cyan-300" />
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-cyan-50">
+                    MUMSO LIVE
+                  </span>
+                </div>
+                <div className="absolute bottom-3 right-3 flex items-center gap-2">
+                  {logo && (
+                    <img
+                      src={logo}
+                      alt="MUMSO"
+                      className="h-11 w-11 rounded-xl border-2 border-cyan-200/40 bg-white/95 object-contain p-0.5 shadow-lg"
+                    />
+                  )}
+                  {mumLogo && (
+                    <img
+                      src={mumLogo}
+                      alt="MUM"
+                      className="h-11 w-11 rounded-xl border-2 border-cyan-200/40 bg-white/95 object-contain p-0.5 shadow-lg"
+                    />
+                  )}
+                </div>
               </div>
             </div>
-            <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 flex gap-2 bg-black/40 backdrop-blur rounded-full px-3 py-1.5">
+            <div className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-cyan-950/50 px-3 py-1.5 ring-1 ring-cyan-200/20 backdrop-blur">
               {heroImages.map((_, i) => (
                 <button
                   key={i}
                   onClick={() => setSlide(i)}
                   aria-label={`Slide ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${i === slide ? "w-8 bg-white" : "w-3 bg-white/40"}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === slide ? "w-8 bg-cyan-300" : "w-3 bg-cyan-100/40"
+                  }`}
                 />
               ))}
             </div>
           </div>
+        </div>
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 leading-none">
+          <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-16 w-full md:h-24">
+            <path
+              d="M0,64 C240,120 480,0 720,48 C960,96 1200,24 1440,64 L1440,120 L0,120 Z"
+              fill="#eaf6fb"
+              opacity="0.35"
+            />
+            <path
+              d="M0,88 C240,40 480,120 720,80 C960,40 1200,104 1440,72 L1440,120 L0,120 Z"
+              fill="#eaf6fb"
+            />
+          </svg>
         </div>
       </section>
 
@@ -284,7 +309,7 @@ function LoanQuickLink() {
   };
   return (
     <section className="page-shell pt-12">
-      <div className="surface surface-pad flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+      <div className="surface surface-pad flex flex-col gap-5 border-cyan-100/80 shadow-[0_24px_70px_-40px_rgba(8,145,178,0.45)] md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-4">
           <span className="icon-badge">
             <Wallet className="h-6 w-6" />
@@ -325,34 +350,35 @@ function PresidentBanner() {
 
   return (
     <section className="page-shell pt-14">
-      <div className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary via-primary to-[oklch(0.32_0.11_155)] text-primary-foreground shadow-[var(--shadow-elegant)]">
-        <div className="absolute inset-0 opacity-[0.10] bg-[radial-gradient(circle_at_85%_15%,white_1px,transparent_1px)] [background-size:22px_22px]" />
-        <div className="relative grid gap-8 p-7 md:p-10 md:grid-cols-[220px_1fr] items-center">
+      <div className="relative overflow-hidden rounded-[2rem] border border-cyan-200/60 bg-[linear-gradient(135deg,#062c3e_0%,#0b4f6c_45%,#0e7490_100%)] text-white shadow-[0_30px_80px_-30px_rgba(8,47,73,0.55)]">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(34,211,238,0.25),transparent_45%)]" />
+        <div className="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle_at_85%_15%,white_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="relative grid items-center gap-8 p-7 md:grid-cols-[220px_1fr] md:p-10">
           <div className="mx-auto md:mx-0">
             {photo ? (
               <img
                 src={photo}
                 alt={s?.president_name ?? "Rais wa MUMSO"}
-                className="avatar-ring h-44 w-44 rounded-3xl border-4 border-white/25 object-cover shadow-2xl"
+                className="avatar-ring h-44 w-44 rounded-[1.75rem] border-4 border-cyan-200/30 object-cover shadow-2xl ring-1 ring-cyan-200/20"
               />
             ) : (
-              <div className="grid h-44 w-44 place-items-center rounded-3xl border-4 border-white/25 bg-white/10">
+              <div className="grid h-44 w-44 place-items-center rounded-[1.75rem] border-4 border-cyan-200/30 bg-white/10">
                 <Users className="h-14 w-14 opacity-80" />
               </div>
             )}
           </div>
           <div>
-            <span className="inline-block rounded-full bg-accent/90 text-accent-foreground px-3 py-1 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-block rounded-full bg-cyan-300 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-950">
               {t("home.president_word")}
             </span>
-            <h2 className="mt-4 text-2xl md:text-4xl font-black leading-tight">
+            <h2 className="mt-4 text-2xl font-black leading-tight md:text-4xl">
               {s?.president_name}
             </h2>
-            <p className="mt-1 text-primary-foreground/85 font-medium">
+            <p className="mt-1 font-medium text-cyan-100/85">
               {s?.president_title ?? t("home.president")}
             </p>
             {s?.president_message && (
-              <blockquote className="mt-5 border-l-4 border-accent pl-4 text-base md:text-lg leading-relaxed text-primary-foreground/95 whitespace-pre-wrap">
+              <blockquote className="mt-5 border-l-4 border-cyan-300 pl-4 text-base leading-relaxed text-cyan-50/95 whitespace-pre-wrap md:text-lg">
                 “{s.president_message}”
               </blockquote>
             )}
@@ -376,7 +402,7 @@ function NewsSection() {
   }, []);
 
   return (
-    <section className="border-y border-border bg-secondary/40 section-y">
+    <section className="border-y border-cyan-100/70 bg-white/60 section-y">
       <div className="page-shell">
         <div className="section-head section-head-row">
           <div>
