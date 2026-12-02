@@ -31,3 +31,8 @@ dist-ssr
 *.sln
 *.sw?
 .perm-test
+
+# Local environment secrets (never commit)
+.env
+.env.*
+!.env.example

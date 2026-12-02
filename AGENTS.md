@@ -1,4 +1,6 @@
 ## Paneli mpya ya kiongozi kwa kila idara (imetumika 2026-12-02)
+**Supabase mpya (2026-12-02):** Mfumo sasa unatumia project mpya `friendship-hub` (`pnqdykakwmhrnznxogzd`, region `eu-west-1`, org `pfzsqmylwkgjsoqfwcap`). Schema yote ya `supabase/migrations/*` + `drizzle/migrations/0000-0006` imetumika kwa `NEW_SUPABASE_FULL_SCHEMA.sql` kupitia Management API: meza 25, idara 5, `leaders.user_id`/`department_id`, `request_stage_history`, `request_approvals`, RPCs (`can_manage_request`, `can_read_request_history`, `my_leader_application`, `student_overview`, `track_request_replies`), na buckets 4. Auth: `mailer_autoconfirm=true`, `site_url=http://localhost:12000`, redirects za work hosts. **Muhimu:** `SUPABASE_SERVICE_ROLE_KEY` lazima iwe legacy `service_role` JWT; `sb_secret_...` hurudisha 401 kwenye `/auth/v1/admin/users` (imejaribiwa). `.env` haifai kuwekwa git; tumia `.env.example` + env vars za hosting.
+
 **Lengo:** upande wa viongozi umefutwa na kujengwa upya. Kila idara inaona maombi yake pekee, hujibu (ujumbe/barua/fomu), na majibu huonekana kwenye `/fuatilia` -> `/matokeo` ya mwanafunzi.
 
 **Migration mpya (LAZIMA iendeshwe kwa mkono kwenye SQL Editor):**
@@ -20,12 +22,10 @@
 
 **Uthibitisho wa migration:** ilijaribiwa kwa Postgres 17 ya ndani (mock ya Supabase: roles, `auth.uid()`, `storage.foldername`, `has_role`) mara mbili (idempotency), kisha RLS: kiongozi A aliona ombi lake pekee, hakuweza kuandika jibu kwa ombi la idara B, na `track_request_replies` ilirudisha jibu kwa anon.
 
-**Hali ya database hai (imepimwa 2026-12-02 kwa publishable key):**
-- Zilizopo: `request_replies` (na `reply_type`/`author_id`), `can_manage_request(p_kind,p_id)`, `track_request_replies(p_query)`, `track_lookup`, `has_role`.
-- Hazipo: `leaders.user_id`, `leaders.department_id`, `request_stage_history`, `request_approvals`, `student_overview`, `my_leader_application`.
-- Hivyo `APPLY_PENDING_MIGRATIONS.sql` (20261021110000 + 20261021120000 + 20261021160000) LAZIMA iendeshwe kwanza, kisha `20261202130000_department_leader_workspace.sql`.
-- Kwa urahisi, `APPLY_LEADER_WORKSPACE.sql` (root) inaunganisha zote mbili kwa mpangilio. Endesha faili hilo lote kwenye SQL Editor.
-- **Lovable Cloud:** SQL Editor yake hukataa `BEGIN`/`COMMIT`. Tumia `APPLY_LEADER_WORKSPACE_LOVABLE.sql` (hakuna transaction wrapper) kupitia **Cloud → Database → SQL Editor**. Project ya friendship-hub (`gmmidfajxztdfpaogqqf`) haionekani kwa tokeni za Supabase za akaunti ya mtumiaji; ni project ya Lovable Cloud.
+**Hali ya database hai (project mpya, imethibitishwa 2026-12-02):**
+- Zote zipo: `request_replies` (na `reply_type`/`author_id`), `can_manage_request(p_kind,p_id)`, `track_request_replies(p_query)`, `track_lookup`, `has_role`, `leaders.user_id`, `leaders.department_id`, `request_stage_history`, `request_approvals`, `student_overview`, `my_leader_application`.
+- Jaribio kamili la RLS/flow limefanyika kwenye project mpya: usajili wa kiongozi, idhini ya menejimenti, ukurasa wa kiongozi, ombi la mwanafunzi, jibu la kiongozi, barua yenye kiambatisho, `/fuatilia`, na `student_overview` — zote zilifanya kazi.
+- **Lovable Cloud:** SQL Editor yake hukataa `BEGIN`/`COMMIT`. Tumia `APPLY_LEADER_WORKSPACE_LOVABLE.sql` (hakuna transaction wrapper) kupitia **Cloud → Database → SQL Editor**. Project mpya ni project ya kawaida ya Supabase na inapatikana kwa Management API.
 
 **Kupima RPC kwa PostgREST:** majina ya parameters ni muhimu. `can_manage_request` hutumia `p_kind` na `p_id` (si `p_request_id`); `track_request_replies` hutumia `p_query`; `student_overview` hutumia `_registration_number`. Parameter isiyo sahihi hurudisha 404 `PGRST202` hata kama function ipo.
 
