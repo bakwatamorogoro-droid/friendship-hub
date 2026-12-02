@@ -1,3 +1,25 @@
+## Paneli mpya ya kiongozi kwa kila idara (imetumika 2026-12-02)
+**Lengo:** upande wa viongozi umefutwa na kujengwa upya. Kila idara inaona maombi yake pekee, hujibu (ujumbe/barua/fomu), na majibu huonekana kwenye `/fuatilia` -> `/matokeo` ya mwanafunzi.
+
+**Migration mpya (LAZIMA iendeshwe kwa mkono kwenye SQL Editor):**
+`supabase/migrations/20261202130000_department_leader_workspace.sql`
+- Inaunda/inalinda `request_replies` na bucket `request-replies`.
+- `can_manage_request(kind, id)`: admin = yote; kiongozi = idara yake pekee.
+- Inabana RLS ya `challenges` na `department_submissions` kwa idara.
+- `can_read_request_history(kind, id)` huruhusu kiongozi kuona historia ya maombi ya idara yake (hata ile iliyoandikwa na mwanafunzi, ambayo `actor_department_id` ni NULL).
+- `track_request_replies()` hurudisha majibu kwa anon ili ufuatiliaji ufanye kazi bila tokeni.
+
+**UI mpya:**
+- `src/components/admin/MinistryWorkspace.tsx` — sehemu: Maombi, Barua, Wanafunzi, Idhini, Nyaraka, Ripoti, Mawasiliano.
+- `src/components/admin/StudentRequestsPanel.tsx` — orodha ya maombi ya idara, tafuta/chuja, historia, badili hatua, na majibu.
+- `src/components/admin/RequestReplyDialog.tsx` — fomu ya jibu (ujumbe/barua/fomu + kiambatisho).
+- `src/components/admin/LettersPanel.tsx` — kutuma na kuona barua za idara.
+- `src/lib/student-replies.ts`, `src/lib/department-requests.ts` — data na normalized request type.
+
+**Muhimu:** `request_replies` haina `department_id`; ukomo wa idara hutoka kwa `can_manage_request` inayotazama ombi. Kwa hiyo kila jibu lazima liwe na `request_id` + `kind` sahihi. Barua zisizo na ombi hazitaonekana kwenye ufuatiliaji.
+
+**Uthibitisho wa migration:** ilijaribiwa kwa Postgres 17 ya ndani (mock ya Supabase: roles, `auth.uid()`, `storage.foldername`, `has_role`) mara mbili (idempotency), kisha RLS: kiongozi A aliona ombi lake pekee, hakuweza kuandika jibu kwa ombi la idara B, na `track_request_replies` ilirudisha jibu kwa anon.
+
 ## MUMSO AI: inafanya kazi BILA tokeni kupitia Pollinations (imetumika 2026-10-21)
 Mnyororo wa njia katika `src/lib/mum-ai.functions.ts` (server fn `askMumAI`):
 1. **Lovable Gateway** (`src/lib/ai-gateway.server.ts`, `askLovableAi`) — hutumika tu kama `LOVABLE_API_KEY` ipo.

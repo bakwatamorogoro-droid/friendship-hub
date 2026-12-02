@@ -2168,6 +2168,176 @@ html { font-size: 17px; }
   background: color-mix(in oklab, var(--accent) 6%, var(--background));
 }
 
+/* ===== Maombi, majibu na barua za idara ===== */
+.mw-request-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 1.15rem;
+}
+.mw-search {
+  display: flex;
+  min-width: min(100%, 18rem);
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  padding: 0 0.75rem;
+}
+.mw-search:focus-within {
+  border-color: color-mix(in oklab, var(--primary) 45%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+.mw-request-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+}
+.mw-request-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.mw-request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.mw-details {
+  margin-top: 0.9rem;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.7rem;
+}
+.mw-details > summary {
+  display: inline-flex;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.mw-details > summary::-webkit-details-marker {
+  display: none;
+}
+.mw-details[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.mw-details > summary > svg {
+  transition: transform 0.18s var(--ease-soft);
+}
+.mw-replies {
+  margin-top: 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, var(--border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--primary) 4%, var(--background));
+  padding: 0.8rem 0.9rem;
+}
+.mw-replies-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.mw-replies ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 0.6rem;
+}
+.mw-reply {
+  border-left: 2px solid var(--primary);
+  padding-left: 0.7rem;
+}
+.mw-reply-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.mw-reply-kind {
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  padding: 0.1rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.mw-reply-date {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.mw-reply-subject {
+  margin-top: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.mw-reply-body {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mw-reply-types {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+.mw-reply-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  transition:
+    border-color 0.18s,
+    color 0.18s,
+    background-color 0.18s;
+}
+.mw-reply-type:hover {
+  color: var(--foreground);
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+}
+.mw-reply-type.is-active {
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+.mw-reply-visibility {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.78rem;
+  color: var(--foreground);
+}
+.mw-letter-form {
+  border-bottom: 1px solid var(--border);
+}
+
 /* ===== Muhtasari wa Rais na Waziri Mkuu ===== */
 .cabinet-kpis {
   display: grid;

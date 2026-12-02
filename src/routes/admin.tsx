@@ -133,6 +133,10 @@ function AdminPage() {
   }, [nav]);
 
   const loadAll = async (leaderDeptId: string | null = myDeptId) => {
+    // Kiongozi hapati data za menejimenti (mikopo, misiba, maombi ya viongozi)
+    // wala za idara nyingine: kila idara ijitegemee.
+    const leaderScope = leaderDeptId !== null;
+    const empty: Promise<{ data: Row[] }> = Promise.resolve({ data: [] });
     const deptSubsQuery = (supabase.from("department_submissions") as any)
       .select("*")
       .order("created_at", { ascending: false });
@@ -143,17 +147,26 @@ function AdminPage() {
     if (leaderDeptId) challengesQuery.eq("department_id", leaderDeptId);
     const [c, l, d, st, sv, ct, dp, gr, ds, la] = await Promise.all([
       challengesQuery,
-      supabase.from("loan_requests").select("*").order("created_at", { ascending: false }),
-      supabase.from("deaths").select("*").order("created_at", { ascending: false }),
+      leaderScope
+        ? empty
+        : supabase
+            .from("loan_requests")
+            .select("*")
+            .order("created_at", { ascending: false }),
+      leaderScope
+        ? empty
+        : supabase.from("deaths").select("*").order("created_at", { ascending: false }),
       supabase.from("site_settings").select("*").limit(1).maybeSingle(),
       supabase.from("service_status").select("*").order("key"),
       supabase.from("form_categories").select("*").order("service_key").order("sort_order"),
       supabase.from("departments").select("*").order("sort_order", { ascending: true }),
       supabase.from("graduations").select("*").order("event_date", { ascending: false }),
       deptSubsQuery,
-      (supabase.from("leader_applications") as any)
-        .select("*")
-        .order("created_at", { ascending: false }),
+      leaderScope
+        ? empty
+        : (supabase.from("leader_applications") as any)
+            .select("*")
+            .order("created_at", { ascending: false }),
     ]);
     setChallenges(c.data ?? []);
     setLoans(l.data ?? []);

@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  ArrowUpRight,
   BadgeCheck,
-  CheckCircle2,
   ClipboardCheck,
-  ClipboardList,
-  Clock,
   FileText,
   Inbox,
   Mail,
@@ -17,15 +13,12 @@ import {
   Send,
   Sparkles,
   UserRound,
-  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { useResolvedUrl } from "@/lib/storage-url";
 import { useI18n } from "@/lib/i18n";
 import {
   formatWeek,
@@ -34,7 +27,6 @@ import {
   loadMessages,
   loadNewsInbox,
   loadReports,
-  loadStageHistory,
   markMessageRead,
   saveReport,
   sendMessage,
@@ -43,43 +35,24 @@ import {
   type LeaderContact,
   type MinistryReport,
   type MinistryRole,
-  type StageEvent,
 } from "@/lib/ministry";
 import { CabinetOverview } from "@/components/admin/CabinetOverview";
 import { StudentTracker } from "@/components/admin/StudentTracker";
 import { ApprovalsPanel } from "@/components/admin/ApprovalsPanel";
 import { DocumentsPanel } from "@/components/admin/DocumentsPanel";
+import { StudentRequestsPanel } from "@/components/admin/StudentRequestsPanel";
+import { LettersPanel } from "@/components/admin/LettersPanel";
+import { buildDepartmentRequests } from "@/lib/department-requests";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
-const STAGES: Array<{ key: string; label: string }> = [
-  { key: "pending", label: "Limepokelewa" },
-  { key: "needs_correction", label: "Linahitaji marekebisho" },
-  { key: "forwarded", label: "Limepelekwa kwa uongozi" },
-  { key: "approved", label: "Limekamilika" },
-  { key: "rejected", label: "Limekataliwa" },
-];
-
-const stageIndex = (status: string) => {
-  switch (status) {
-    case "approved":
-    case "completed":
-      return 3;
-    case "forwarded":
-      return 2;
-    case "needs_correction":
-      return 1;
-    default:
-      return 0;
-  }
-};
-
-type Section =
-  "huduma" | "changamoto" | "wanafunzi" | "idhini" | "nyaraka" | "ripoti" | "mawasiliano";
+type Section = "maombi" | "barua" | "wanafunzi" | "idhini" | "nyaraka" | "ripoti" | "mawasiliano";
 
 /**
- * Paneli ya kisasa ya wizara: huduma za wanafunzi, changamoto, hatua zao,
- * ripoti ya wiki, na mawasiliano ya ndani (Waziri Mkuu na Wizara ya Habari).
+ * Paneli ya kiongozi: maombi ya wanafunzi wa idara yake, majibu na barua,
+ * ufuatiliaji wa wanafunzi, ripoti ya wiki na mawasiliano ya ndani.
+ * Kila idara inaona data yake pekee.
  */
 export function MinistryWorkspace({
   role,
@@ -97,22 +70,26 @@ export function MinistryWorkspace({
   onSaved: () => void;
 }) {
   const { t } = useI18n();
-  const [section, setSection] = useState<Section>("huduma");
+  const [section, setSection] = useState<Section>("maombi");
   const deptName = role.departmentName ?? t("mw.my_ministry");
+  const requests = useMemo(
+    () => buildDepartmentRequests(deptSubs, challenges),
+    [deptSubs, challenges],
+  );
 
   const sections: Array<{
     key: Section;
     label: string;
-    icon: typeof ClipboardList;
+    icon: typeof Inbox;
     count?: number;
   }> = [
-    { key: "huduma", label: t("mw.services"), icon: ClipboardList, count: deptSubs.length },
-    { key: "changamoto", label: t("mw.challenges"), icon: MessageSquare, count: challenges.length },
+    { key: "maombi", label: t("mw.requests"), icon: Inbox, count: requests.length },
+    { key: "barua", label: t("mw.letters"), icon: Mail },
     { key: "wanafunzi", label: t("mw.students"), icon: UserRound },
     { key: "idhini", label: t("mw.approvals"), icon: ClipboardCheck },
     { key: "nyaraka", label: t("mw.documents"), icon: Paperclip },
     { key: "ripoti", label: t("mw.report"), icon: FileText },
-    { key: "mawasiliano", label: t("mw.messages"), icon: Mail },
+    { key: "mawasiliano", label: t("mw.messages"), icon: MessageSquare },
   ];
 
   return (
@@ -138,7 +115,7 @@ export function MinistryWorkspace({
           </div>
           <div className="flex flex-wrap gap-2">
             <span className="mgmt-chip">
-              <ClipboardList className="h-3.5 w-3.5" /> {deptSubs.length} {t("mw.services_short")}
+              <Inbox className="h-3.5 w-3.5" /> {requests.length} {t("mw.services_short")}
             </span>
             <span className="mgmt-chip">
               <MessageSquare className="h-3.5 w-3.5" /> {challenges.length}{" "}
@@ -173,27 +150,9 @@ export function MinistryWorkspace({
         })}
       </nav>
 
-      {section === "huduma" && (
-        <RequestWorklist
-          rows={deptSubs}
-          kind="idara"
-          depts={depts}
-          showDepartment={false}
-          emptyLabel={t("mw.no_services")}
-          onSaved={onSaved}
-        />
-      )}
+      {section === "maombi" && <StudentRequestsPanel requests={requests} onChanged={onSaved} />}
 
-      {section === "changamoto" && (
-        <RequestWorklist
-          rows={challenges}
-          kind="changamoto"
-          depts={depts}
-          showDepartment={false}
-          emptyLabel={t("mw.no_challenges")}
-          onSaved={onSaved}
-        />
-      )}
+      {section === "barua" && <LettersPanel requests={requests} onChanged={onSaved} />}
 
       {section === "wanafunzi" && <StudentTracker depts={depts} />}
 
@@ -213,262 +172,6 @@ export function MinistryWorkspace({
         <CabinetOverview role={role} depts={depts} currentDepartmentId={role.departmentId} />
       )}
     </div>
-  );
-}
-
-/** Orodha ya maombi ya wizara pamoja na hatua na historia yake. */
-function RequestWorklist({
-  rows,
-  kind,
-  depts,
-  showDepartment,
-  emptyLabel,
-  onSaved,
-}: {
-  rows: Row[];
-  kind: "idara" | "changamoto";
-  depts: Row[];
-  showDepartment: boolean;
-  emptyLabel: string;
-  onSaved: () => void;
-}) {
-  const { t } = useI18n();
-  const [history, setHistory] = useState<StageEvent[]>([]);
-  const [filter, setFilter] = useState("all");
-  const deptMap = useMemo(() => new Map(depts.map((d) => [d.id, d.name] as const)), [depts]);
-
-  useEffect(() => {
-    let alive = true;
-    loadStageHistory([kind]).then((h) => {
-      if (alive) setHistory(h);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [kind, rows.length]);
-
-  const byRequest = useMemo(() => {
-    const m = new Map<string, StageEvent[]>();
-    history.forEach((e) => {
-      const list = m.get(e.request_id) ?? [];
-      list.push(e);
-      m.set(e.request_id, list);
-    });
-    return m;
-  }, [history]);
-
-  const visible = filter === "all" ? rows : rows.filter((r) => (r.status ?? "pending") === filter);
-
-  return (
-    <div className="mw-panel">
-      <div className="mw-panel-head">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <ClipboardList className="h-5 w-5 text-primary" />
-          {kind === "idara" ? t("mw.services") : t("mw.challenges")}
-          <span className="mw-count">{rows.length}</span>
-        </h2>
-        <div className="mw-filters" role="group" aria-label={t("mw.filter_stage")}>
-          <button
-            type="button"
-            onClick={() => setFilter("all")}
-            className={`mw-chip ${filter === "all" ? "is-active" : ""}`}
-          >
-            {t("mw.all")}
-          </button>
-          {STAGES.map((s) => {
-            const n = rows.filter((r) => (r.status ?? "pending") === s.key).length;
-            if (!n) return null;
-            return (
-              <button
-                key={s.key}
-                type="button"
-                onClick={() => setFilter(s.key)}
-                className={`mw-chip ${filter === s.key ? "is-active" : ""}`}
-              >
-                {s.label} <span className="mw-chip-n">{n}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {visible.length === 0 ? (
-        <p className="mw-empty">{emptyLabel}</p>
-      ) : (
-        <ul className="mw-list">
-          {visible.map((r) => (
-            <li key={r.id} className="mw-request">
-              <div className="mw-request-top">
-                <div className="min-w-0">
-                  <h3 className="mw-request-name">{r.full_name ?? t("mgmt.applicant")}</h3>
-                  <p className="mw-request-meta">
-                    <span className="font-mono">{r.registration_number ?? "-"}</span>
-                    {r.phone && <span>· {r.phone}</span>}
-                    {r.course && <span>· {r.course}</span>}
-                    {showDepartment && <span>· {deptMap.get(r.department_id) ?? "-"}</span>}
-                  </p>
-                </div>
-                <StatusBadge status={r.status ?? "pending"} />
-              </div>
-
-              {r.challenge_type && (
-                <p className="mw-request-type">
-                  <AlertTriangle className="h-3.5 w-3.5" /> {r.challenge_type}
-                </p>
-              )}
-              {(r.description ?? r.problem_description) && (
-                <p className="mw-request-desc">{r.description ?? r.problem_description}</p>
-              )}
-              {r.category && <p className="mw-request-type">{r.category}</p>}
-              {r.attachment_url && (
-                <ResolvedAttachment url={r.attachment_url} name={r.attachment_name} />
-              )}
-
-              <StageTimeline status={r.status ?? "pending"} events={byRequest.get(r.id) ?? []} />
-              <StageControl id={r.id} kind={kind} row={r} onSaved={onSaved} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const tone: Record<string, string> = {
-    pending: "mw-badge-pending",
-    needs_correction: "mw-badge-fix",
-    forwarded: "mw-badge-forwarded",
-    approved: "mw-badge-approved",
-    rejected: "mw-badge-rejected",
-  };
-  const label = STAGES.find((s) => s.key === status)?.label ?? status;
-  return <span className={`mw-badge ${tone[status] ?? "mw-badge-pending"}`}>{label}</span>;
-}
-
-/** Hatua nne zinazoonyesha ombi lilipofikia, pamoja na tarehe za historia. */
-function StageTimeline({ status, events }: { status: string; events: StageEvent[] }) {
-  const { t } = useI18n();
-  const rejected = status === "rejected";
-  const idx = stageIndex(status);
-  const steps = [
-    { label: t("mw.stage_received"), icon: Clock },
-    { label: t("mw.stage_review"), icon: FileText },
-    { label: t("mw.stage_forwarded"), icon: Send },
-    { label: t("mw.stage_done"), icon: ShieldCheckIcon },
-  ];
-  const dateFor = (i: number) => events[i]?.created_at;
-
-  return (
-    <div className="mw-stages">
-      {rejected && (
-        <p className="mw-rejected">
-          <XCircle className="h-4 w-4" /> {t("mw.rejected_note")}
-        </p>
-      )}
-      <ol className="mw-stage-track">
-        {steps.map((s, i) => {
-          const done = i <= idx;
-          const Icon = done ? CheckCircle2 : s.icon;
-          const at = dateFor(i);
-          return (
-            <li key={s.label} className={`mw-stage ${done ? "is-done" : ""}`}>
-              <span className="mw-stage-dot">
-                <Icon className="h-3.5 w-3.5" />
-              </span>
-              <span className="mw-stage-label">{s.label}</span>
-              {at && (
-                <span className="mw-stage-date">
-                  {new Date(at).toLocaleDateString("sw-TZ", { day: "numeric", month: "short" })}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-function ShieldCheckIcon(props: { className?: string }) {
-  return <BadgeCheck {...props} />;
-}
-
-/** Kiongozi hubadili hatua ya ombi na kuandika maelezo kwa mwombaji. */
-function StageControl({
-  id,
-  kind,
-  row,
-  onSaved,
-}: {
-  id: string;
-  kind: "idara" | "changamoto";
-  row: Row;
-  onSaved: () => void;
-}) {
-  const { t } = useI18n();
-  const [status, setStatus] = useState<string>(row.status ?? "pending");
-  const [note, setNote] = useState<string>(row.admin_note ?? "");
-  const [busy, setBusy] = useState(false);
-  const dirty = status !== (row.status ?? "pending") || note !== (row.admin_note ?? "");
-
-  const table = kind === "idara" ? "department_submissions" : "challenges";
-
-  const save = async () => {
-    setBusy(true);
-    const { error } = await (supabase.from(table) as any)
-      .update({ status, admin_note: note.trim() || null })
-      .eq("id", id);
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    toast.success(t("mw.stage_saved"));
-    onSaved();
-  };
-
-  return (
-    <div className="mw-control">
-      <div className="mw-control-row">
-        <Label htmlFor={`stage-${id}`} className="mw-control-label">
-          {t("mw.change_stage")}
-        </Label>
-        <select
-          id={`stage-${id}`}
-          className="mw-select"
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          {STAGES.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </div>
-      <Textarea
-        rows={2}
-        className="text-sm"
-        placeholder={t("mw.note_placeholder")}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      <Button size="sm" disabled={!dirty || busy} onClick={save} className="self-start">
-        <Save className="mr-2 h-4 w-4" />
-        {t("mw.save_stage")}
-      </Button>
-    </div>
-  );
-}
-
-function ResolvedAttachment({ url, name }: { url: string; name?: string | null }) {
-  const resolved = useResolvedUrl(url);
-  return (
-    <a href={resolved ?? url} target="_blank" rel="noreferrer" className="mw-attachment">
-      <Paperclip className="h-3.5 w-3.5" /> {name || "Fungua faili"}
-      <ArrowUpRight className="h-3.5 w-3.5" />
-    </a>
   );
 }
 
