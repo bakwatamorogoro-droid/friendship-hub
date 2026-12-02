@@ -25,6 +25,7 @@
 - Hazipo: `leaders.user_id`, `leaders.department_id`, `request_stage_history`, `request_approvals`, `student_overview`, `my_leader_application`.
 - Hivyo `APPLY_PENDING_MIGRATIONS.sql` (20261021110000 + 20261021120000 + 20261021160000) LAZIMA iendeshwe kwanza, kisha `20261202130000_department_leader_workspace.sql`.
 - Kwa urahisi, `APPLY_LEADER_WORKSPACE.sql` (root) inaunganisha zote mbili kwa mpangilio. Endesha faili hilo lote kwenye SQL Editor.
+- **Lovable Cloud:** SQL Editor yake hukataa `BEGIN`/`COMMIT`. Tumia `APPLY_LEADER_WORKSPACE_LOVABLE.sql` (hakuna transaction wrapper) kupitia **Cloud → Database → SQL Editor**. Project ya friendship-hub (`gmmidfajxztdfpaogqqf`) haionekani kwa tokeni za Supabase za akaunti ya mtumiaji; ni project ya Lovable Cloud.
 
 **Kupima RPC kwa PostgREST:** majina ya parameters ni muhimu. `can_manage_request` hutumia `p_kind` na `p_id` (si `p_request_id`); `track_request_replies` hutumia `p_query`; `student_overview` hutumia `_registration_number`. Parameter isiyo sahihi hurudisha 404 `PGRST202` hata kama function ipo.
 
