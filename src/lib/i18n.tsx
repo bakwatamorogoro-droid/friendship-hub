@@ -923,6 +923,7 @@ const dict: Record<string, { sw: string; en: string }> = {
   "mw.sent_letters": { sw: "Barua zilizotumwa", en: "Sent letters" },
   "mw.letter_body": { sw: "Maudhui ya barua", en: "Letter content" },
   "mw.letter_sent": { sw: "Barua imetumwa kwa mwanafunzi", en: "Letter sent to the student" },
+  "mw.send_letter": { sw: "Tuma barua", en: "Send letter" },
   "mw.choose_request": { sw: "Chagua ombi la mwanafunzi", en: "Choose a student request" },
   "mw.choose_request_ph": {
     sw: "Chagua mwanafunzi na ombi…",
