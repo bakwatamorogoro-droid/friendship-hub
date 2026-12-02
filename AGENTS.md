@@ -136,3 +136,9 @@ Kinga zilizowekwa kwenye `ai-gateway.server.ts`: cache ya dakika 30, dedup ya ma
 Utafutaji (`web-search.server.ts`): **DuckDuckGo Lite** (`POST https://lite.duckduckgo.com/lite/`, `q=`) hurudisha `<a class='result-link' href="//duckduckgo.com/l/?uddg=...">` na `class='result-snippet'` — snippets halisi. Google News RSS inahitaji `-L` (302) na UA ya kivinjari. Wikipedia API inafanya kazi. Vyanzo vyote vitatu kwa `Promise.all` na muda wa kikomo wa sek 6. DDG huzuia baada ya maombi mengi mfululizo; usiendeshe majaribio mengi kwa haraka.
 
 **Vyanzo vingine vya bure vilivyoshindwa:** hackclub (404), airforce (402), electronhub/zanity/chimera (403/500), Groq/OpenRouter/Together/DeepInfra (zinahitaji funguo). Funguo za Gemini zilizopatikana kwenye historia ya mazungumzo **zimekufa**. "TUMIA ZILE ZA MWANZO" ilimaanisha **PAT ya GitHub ya awali** (`ghp_`, scope `repo`) — si funguo za AI.
+
+## Vercel (imethibitishwa 2026-12-02)
+- `VERCEL=1 npm run build` hutengeneza `.vercel/output` (Nitro preset `vercel`); hakuna `vercel.json` inayohitajika.
+- Env vars za Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (legacy `service_role` JWT, si `sb_secret_`).
+- `.vercel/` imo kwenye `.gitignore`.
+- Ongeza domain ya Vercel kwenye Supabase Auth → URL Configuration.
