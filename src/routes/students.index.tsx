@@ -134,7 +134,7 @@ function StudentsPortalPage() {
             <ul className="mt-4 space-y-3 text-sm text-cyan-50/90">
               <li className="flex items-start gap-2">
                 <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                Barua pepe na nenosiri lako mwenyewe.
+                Namba ya usajili (REG) na nenosiri lako mwenyewe.
               </li>
               <li className="flex items-start gap-2">
                 <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
@@ -178,7 +178,7 @@ function StudentsPortalPage() {
             <h2 className="text-lg font-bold">Tayari una akaunti?</h2>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Ingia kwa barua pepe na nenosiri uliloweka wakati wa kujisajili.
+            Ingia kwa namba ya usajili (REG) na nenosiri uliloweka wakati wa kujisajili.
           </p>
           <Button asChild className="mt-4 bg-cyan-600 hover:bg-cyan-700">
             <Link to="/students/login">

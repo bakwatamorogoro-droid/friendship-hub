@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+.vercel
+.output
+.wrangler
+node_modules

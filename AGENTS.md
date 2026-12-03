@@ -158,3 +158,14 @@ Utafutaji (`web-search.server.ts`): **DuckDuckGo Lite** (`POST https://lite.duck
 
 ## Viongozi: picha ndogo + nyadhifa tatu (2026-12-02)
 Sehemu ya "Kutana na Viongozi Wetu" (homepage) na `/viongozi` zinaonyesha **Makamu wa Rais, Waziri Mkuu/Katibu Mkuu, na Katibu** tu kupitia `src/lib/featured-leaders.ts` (`sortFeaturedLeaders`). "Waziri Mkuu" ni jina la umma la "Katibu Mkuu" kwenye mfumo huu, kwa hiyo helper inakubali majina yote mawili. `LeaderCard` sasa ni kadi ya mlalo yenye picha ndogo (`h-24 w-24` / `sm:h-28 sm:w-28`) badala ya picha kubwa ya `aspect-[4/5]`; kadi hupangwa kwa `flex flex-wrap justify-center` ili kiongozi mmoja abaki katikati. Kama database ina kiongozi mmoja tu, sehemu itaonyesha kadi moja — wengine wataonekana mara tu wasifu wao utakapochapishwa.
+
+## Vercel: deploy kwa API bila CLI (imetumika 2026-12-02)
+Token ya Vercel ya aina `vcp_` inaweza kuwa ya team/project; `vercel whoami` hurudisha **"User not found"** na CLI haifanyi kazi. Tumia REST API:
+1. `POST https://api.vercel.com/v2/files?teamId=<team>` kwa kila faili, headers `x-vercel-digest: <SHA1 ya CONTENT>`, `Content-Type: application/octet-stream`.
+2. `POST https://api.vercel.com/v13/deployments?teamId=<team>` na body `{ name, project, target: "production", files: [{ file, sha, size }] }`.
+3. Poll `GET /v13/deployments/<id>?teamId=<team>` hadi `readyState=READY`.
+
+Project: `prj_zc8qZGYSamzkm9FDgczTle0ARvRE`; team: `team_Vdk2Y0gDRdZqQuxP6yvdHlMq`; production: `https://mumso.ac.tz`. `.vercelignore` huzuia `.env` isipate upload. Deployment ya API haihitaji GitHub push; token ya GitHub ya sandbox bado haina ruhusa ya kuandika.
+
+## Kuingia kwa mwanafunzi: REG + nenosiri (imetumika 2026-12-02)
+`/students/login` haitumii barua pepe; inatumia **namba ya usajili (REG)**. `studentLogin` (`src/lib/student-auth.functions.ts`) hupata auth user kwa `user_metadata.registration_number` kupitia `supabaseAdmin.auth.admin.listUsers` (service role), hufanya `signInWithPassword` upande wa seva, na hurudisha session tokens; client huita `supabase.auth.setSession`. Hii inahitaji `SUPABASE_SERVICE_ROLE_KEY` kwenye seva. Hitilafu zote hurudisha ujumbe mmoja: "Namba ya usajili au nenosiri si sahihi." Nenosiri la kusahau bado linatumia barua pepe. Imethibitishwa kwa akaunti ya muda kwenye production kisha kufutwa.

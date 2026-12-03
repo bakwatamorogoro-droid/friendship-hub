@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,13 +11,13 @@ import {
   KeyRound,
   LoaderCircle,
   LogIn,
-  Mail,
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { studentLogin } from "@/lib/student-auth.functions";
 import { rememberStudentReg } from "@/lib/student-registration";
 
 export const Route = createFileRoute("/students/login")({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/students/login")({
       { title: "Ingia — MUMSO Students" },
       {
         name: "description",
-        content: "Ingia kwenye akaunti yako ya MUMSO Students kufuatilia maombi na majibu.",
+        content: "Ingia kwa namba ya usajili (REG) na nenosiri kufuatilia maombi na majibu.",
       },
       { property: "og:title", content: "Ingia — MUMSO Students" },
       { property: "og:description", content: "Akaunti ya mwanafunzi wa MUMSO." },
@@ -37,7 +38,8 @@ export const Route = createFileRoute("/students/login")({
 
 function StudentLoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const login = useServerFn(studentLogin);
+  const [registrationNumber, setRegistrationNumber] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -56,31 +58,32 @@ function StudentLoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const { data, error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
+
+    const result = await login({
+      data: {
+        registration_number: registrationNumber.trim().toUpperCase(),
+        password,
+      },
     });
-    if (authError) {
+
+    if (!result.ok) {
       setLoading(false);
-      setError(
-        authError.message.toLowerCase().includes("invalid")
-          ? "Barua pepe au nenosiri si sahihi. Jaribu tena."
-          : authError.message,
-      );
+      setError(result.error);
       return;
     }
 
-    const meta = data.user?.user_metadata ?? {};
-    if (!meta.registration_number) {
-      await supabase.auth.signOut();
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: result.access_token,
+      refresh_token: result.refresh_token,
+    });
+
+    if (sessionError) {
       setLoading(false);
-      setError(
-        "Hii si akaunti ya mwanafunzi. Tumia ukurasa wa viongozi au menejimenti kuingia.",
-      );
+      setError("Imeshindikana kuanzisha kikao. Jaribu tena.");
       return;
     }
 
-    rememberStudentReg(String(meta.registration_number));
+    rememberStudentReg(result.registration_number);
     setLoading(false);
     navigate({ to: "/students/dashboard", replace: true });
   };
@@ -130,21 +133,21 @@ function StudentLoginPage() {
           </div>
           <h2 className="mt-2 text-2xl font-black text-foreground">Ingia kwenye akaunti yako</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tumia barua pepe na nenosiri uliloweka wakati wa kujisajili.
+            Tumia namba yako ya usajili (REG) na nenosiri uliloweka wakati wa kujisajili.
           </p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="student-email" className="flex items-center gap-1.5">
-                <Mail className="h-4 w-4 text-cyan-600" /> Barua pepe
+              <Label htmlFor="student-reg" className="flex items-center gap-1.5">
+                <BadgeCheck className="h-4 w-4 text-cyan-600" /> Namba ya Usajili (REG)
               </Label>
               <Input
-                id="student-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="jina@mfano.com"
+                id="student-reg"
+                type="text"
+                autoComplete="username"
+                value={registrationNumber}
+                onChange={(e) => setRegistrationNumber(e.target.value)}
+                placeholder="MFANO: BCS/2024/12345"
                 required
               />
             </div>
