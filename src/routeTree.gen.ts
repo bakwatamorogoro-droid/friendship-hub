@@ -27,6 +27,11 @@ import { Route as UbunifuRouteImport } from './routes/ubunifu'
 import { Route as HudumaIndexRouteImport } from './routes/huduma.index'
 import { Route as HudumaSlugRouteImport } from './routes/huduma.$slug'
 import { Route as MatangazoIdRouteImport } from './routes/matangazo.$id'
+import { Route as StudentsIndexRouteImport } from './routes/students.index'
+import { Route as StudentsDashboardRouteImport } from './routes/students.dashboard'
+import { Route as StudentsForgotRouteImport } from './routes/students.forgot'
+import { Route as StudentsLoginRouteImport } from './routes/students.login'
+import { Route as StudentsResetRouteImport } from './routes/students.reset'
 import { Route as ViongoziIndexRouteImport } from './routes/viongozi.index'
 import { Route as ViongoziSlugRouteImport } from './routes/viongozi.$slug'
 
@@ -120,6 +125,31 @@ const MatangazoIdRoute = MatangazoIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => MatangazoRoute,
 } as any)
+const StudentsIndexRoute = StudentsIndexRouteImport.update({
+  id: '/students/',
+  path: '/students/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentsDashboardRoute = StudentsDashboardRouteImport.update({
+  id: '/students/dashboard',
+  path: '/students/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentsForgotRoute = StudentsForgotRouteImport.update({
+  id: '/students/forgot',
+  path: '/students/forgot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentsLoginRoute = StudentsLoginRouteImport.update({
+  id: '/students/login',
+  path: '/students/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudentsResetRoute = StudentsResetRouteImport.update({
+  id: '/students/reset',
+  path: '/students/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ViongoziIndexRoute = ViongoziIndexRouteImport.update({
   id: '/viongozi/',
   path: '/viongozi/',
@@ -149,8 +179,13 @@ export interface FileRoutesByFullPath {
   '/ubunifu': typeof UbunifuRoute
   '/huduma/$slug': typeof HudumaSlugRoute
   '/matangazo/$id': typeof MatangazoIdRoute
+  '/students/dashboard': typeof StudentsDashboardRoute
+  '/students/forgot': typeof StudentsForgotRoute
+  '/students/login': typeof StudentsLoginRoute
+  '/students/reset': typeof StudentsResetRoute
   '/viongozi/$slug': typeof ViongoziSlugRoute
   '/huduma/': typeof HudumaIndexRoute
+  '/students/': typeof StudentsIndexRoute
   '/viongozi/': typeof ViongoziIndexRoute
 }
 export interface FileRoutesByTo {
@@ -171,8 +206,13 @@ export interface FileRoutesByTo {
   '/ubunifu': typeof UbunifuRoute
   '/huduma/$slug': typeof HudumaSlugRoute
   '/matangazo/$id': typeof MatangazoIdRoute
+  '/students/dashboard': typeof StudentsDashboardRoute
+  '/students/forgot': typeof StudentsForgotRoute
+  '/students/login': typeof StudentsLoginRoute
+  '/students/reset': typeof StudentsResetRoute
   '/viongozi/$slug': typeof ViongoziSlugRoute
   '/huduma': typeof HudumaIndexRoute
+  '/students': typeof StudentsIndexRoute
   '/viongozi': typeof ViongoziIndexRoute
 }
 export interface FileRoutesById {
@@ -194,8 +234,13 @@ export interface FileRoutesById {
   '/ubunifu': typeof UbunifuRoute
   '/huduma/$slug': typeof HudumaSlugRoute
   '/matangazo/$id': typeof MatangazoIdRoute
+  '/students/dashboard': typeof StudentsDashboardRoute
+  '/students/forgot': typeof StudentsForgotRoute
+  '/students/login': typeof StudentsLoginRoute
+  '/students/reset': typeof StudentsResetRoute
   '/viongozi/$slug': typeof ViongoziSlugRoute
   '/huduma/': typeof HudumaIndexRoute
+  '/students/': typeof StudentsIndexRoute
   '/viongozi/': typeof ViongoziIndexRoute
 }
 export interface FileRouteTypes {
@@ -218,8 +263,13 @@ export interface FileRouteTypes {
     | '/ubunifu'
     | '/huduma/$slug'
     | '/matangazo/$id'
+    | '/students/dashboard'
+    | '/students/forgot'
+    | '/students/login'
+    | '/students/reset'
     | '/viongozi/$slug'
     | '/huduma/'
+    | '/students/'
     | '/viongozi/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -240,8 +290,13 @@ export interface FileRouteTypes {
     | '/ubunifu'
     | '/huduma/$slug'
     | '/matangazo/$id'
+    | '/students/dashboard'
+    | '/students/forgot'
+    | '/students/login'
+    | '/students/reset'
     | '/viongozi/$slug'
     | '/huduma'
+    | '/students'
     | '/viongozi'
   id:
     | '__root__'
@@ -262,8 +317,13 @@ export interface FileRouteTypes {
     | '/ubunifu'
     | '/huduma/$slug'
     | '/matangazo/$id'
+    | '/students/dashboard'
+    | '/students/forgot'
+    | '/students/login'
+    | '/students/reset'
     | '/viongozi/$slug'
     | '/huduma/'
+    | '/students/'
     | '/viongozi/'
   fileRoutesById: FileRoutesById
 }
@@ -284,8 +344,13 @@ export interface RootRouteChildren {
   PublicRoute: typeof PublicRoute
   UbunifuRoute: typeof UbunifuRoute
   HudumaSlugRoute: typeof HudumaSlugRoute
+  StudentsDashboardRoute: typeof StudentsDashboardRoute
+  StudentsForgotRoute: typeof StudentsForgotRoute
+  StudentsLoginRoute: typeof StudentsLoginRoute
+  StudentsResetRoute: typeof StudentsResetRoute
   ViongoziSlugRoute: typeof ViongoziSlugRoute
   HudumaIndexRoute: typeof HudumaIndexRoute
+  StudentsIndexRoute: typeof StudentsIndexRoute
   ViongoziIndexRoute: typeof ViongoziIndexRoute
 }
 
@@ -417,6 +482,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MatangazoIdRouteImport
       parentRoute: typeof MatangazoRoute
     }
+    '/students/': {
+      id: '/students/'
+      path: '/students'
+      fullPath: '/students/'
+      preLoaderRoute: typeof StudentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/students/dashboard': {
+      id: '/students/dashboard'
+      path: '/students/dashboard'
+      fullPath: '/students/dashboard'
+      preLoaderRoute: typeof StudentsDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/students/forgot': {
+      id: '/students/forgot'
+      path: '/students/forgot'
+      fullPath: '/students/forgot'
+      preLoaderRoute: typeof StudentsForgotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/students/login': {
+      id: '/students/login'
+      path: '/students/login'
+      fullPath: '/students/login'
+      preLoaderRoute: typeof StudentsLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/students/reset': {
+      id: '/students/reset'
+      path: '/students/reset'
+      fullPath: '/students/reset'
+      preLoaderRoute: typeof StudentsResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/viongozi/': {
       id: '/viongozi/'
       path: '/viongozi'
@@ -463,8 +563,13 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRoute,
   UbunifuRoute: UbunifuRoute,
   HudumaSlugRoute: HudumaSlugRoute,
+  StudentsDashboardRoute: StudentsDashboardRoute,
+  StudentsForgotRoute: StudentsForgotRoute,
+  StudentsLoginRoute: StudentsLoginRoute,
+  StudentsResetRoute: StudentsResetRoute,
   ViongoziSlugRoute: ViongoziSlugRoute,
   HudumaIndexRoute: HudumaIndexRoute,
+  StudentsIndexRoute: StudentsIndexRoute,
   ViongoziIndexRoute: ViongoziIndexRoute,
 }
 export const routeTree = rootRouteImport

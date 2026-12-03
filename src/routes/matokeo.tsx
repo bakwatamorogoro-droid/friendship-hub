@@ -203,10 +203,10 @@ function ResultsPage() {
           </p>
         </div>
         <Link
-          to="/fuatilia"
+          to="/students"
           className="rounded-lg border border-border bg-secondary px-4 py-2 text-sm font-semibold transition hover:border-primary hover:text-primary"
         >
-          Tafuta tena
+          MUMSO Students
         </Link>
       </div>
 
@@ -225,8 +225,8 @@ function ResultsPage() {
           <p className="mw-empty-hint">
             Hakikisha unatumia namba ya simu au namba ya usajili uliyoweka kwenye fomu.
           </p>
-          <Button className="mt-3" onClick={() => navigate({ to: "/fuatilia" })}>
-            Rudi Kufuatilia
+          <Button className="mt-3" onClick={() => navigate({ to: "/students" })}>
+            Nenda kwenye akaunti
           </Button>
         </div>
       )}

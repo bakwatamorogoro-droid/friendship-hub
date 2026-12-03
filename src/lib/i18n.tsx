@@ -16,6 +16,8 @@ const dict: Record<string, { sw: string; en: string }> = {
   "nav.leaders": { sw: "Uongozi", en: "Leadership" },
   "nav.dashboard": { sw: "Dashibodi", en: "Dashboard" },
   "nav.track": { sw: "Fuatilia Huduma", en: "Track Request" },
+  "nav.students": { sw: "MUMSO Students", en: "MUMSO Students" },
+  "nav.student_login": { sw: "Ingia (Mwanafunzi)", en: "Student Login" },
   "nav.register": { sw: "Jisajili", en: "Register" },
   "nav.leader_signup": { sw: "Jisajili Kiongozi", en: "Leader Registration" },
   "nav.language": { sw: "Badili lugha", en: "Switch language" },
@@ -100,7 +102,7 @@ const dict: Record<string, { sw: string; en: string }> = {
     sw: "Viongozi wa MUMSO wanaowatumikia wanafunzi kwa uaminifu na uwazi.",
     en: "The MUMSO leaders serving students with dedication and transparency.",
   },
-  "home.leaders_all": { sw: "Ona viongozi wote", en: "View all leaders" },
+  "home.leaders_all": { sw: "Ona wasifu wa viongozi", en: "View leader profiles" },
   "home.service_1_title": { sw: "Huduma za Wanafunzi", en: "Student Services" },
   "home.service_1_desc": {
     sw: "Tuma huduma za kitaaluma, kifedha, afya na ushauri.",
@@ -160,11 +162,13 @@ const dict: Record<string, { sw: string; en: string }> = {
 
   // ===== Uongozi / Leadership =====
   "leaders.empty": { sw: "Hakuna viongozi walioongezwa bado.", en: "No leaders published yet." },
+  "leaders.profile_soon": { sw: "Wasifu unakuja hivi karibuni.", en: "Profile coming soon." },
   "leaders.not_found": { sw: "Kiongozi huyu hajapatikana.", en: "This leader was not found." },
   "leaders.back": { sw: "Rudi kwa viongozi", en: "Back to leaders" },
   "leaders.bio": { sw: "Wasifu na Neno Lake", en: "Biography & Message" },
   "leaders.search": { sw: "Tafuta jina au cheo…", en: "Search name or position…" },
   "leaders.count": { sw: "viongozi", en: "leaders" },
+  "leaders.count_one": { sw: "kiongozi", en: "leader" },
   "leaders.none_match": { sw: "Hakuna kiongozi anayelingana na", en: "No leader matches" },
   "leaders.role_label": { sw: "Cheo", en: "Position" },
   "leaders.duty_label": { sw: "Jukumu", en: "Role" },
@@ -568,7 +572,7 @@ const dict: Record<string, { sw: string; en: string }> = {
     en: "Accounts are approved by Management (Admin).",
   },
   "login.leader_signup": { sw: "Jisajili kama Kiongozi", en: "Register as a Leader" },
-  "login.track": { sw: "Fuatilia Huduma yako", en: "Track your request" },
+  "login.track": { sw: "MUMSO Students", en: "MUMSO Students" },
   "login.welcome_admin": { sw: "Karibu Menejimenti!", en: "Welcome, Management!" },
   "login.welcome_leader": { sw: "Karibu Kiongozi!", en: "Welcome, Leader!" },
   "login.pending": {

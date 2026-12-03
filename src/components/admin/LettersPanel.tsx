@@ -8,19 +8,30 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n";
 import type { DepartmentRequest } from "@/lib/department-requests";
 import {
+  createPdfFile,
+  createWordFile,
+  downloadPdfLetter,
+  downloadWordLetter,
+  type LetterExportData,
+} from "@/lib/letter-export";
+import {
   loadStudentReplies,
   replyAttachmentUrl,
   sendStudentReply,
   type StudentReply,
 } from "@/lib/student-replies";
 
+type LetterSender = { name?: string; position?: string; department?: string };
+
 /** Kiongozi hutuma barua kwa mwanafunzi; barua huonekana kwenye ufuatiliaji. */
 export function LettersPanel({
   requests,
   onChanged,
+  sender,
 }: {
   requests: DepartmentRequest[];
   onChanged: () => void;
+  sender?: LetterSender;
 }) {
   const { t } = useI18n();
   const [replies, setReplies] = useState<StudentReply[]>([]);
@@ -29,6 +40,7 @@ export function LettersPanel({
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [attachFormat, setAttachFormat] = useState<"word" | "pdf" | "none">("word");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -54,6 +66,21 @@ export function LettersPanel({
     [replies, requestMap],
   );
 
+  const exportData = (
+    request: DepartmentRequest | undefined,
+    subjectValue = subject,
+    bodyValue = body,
+  ): LetterExportData => ({
+    subject: subjectValue,
+    body: bodyValue,
+    studentName: request?.studentName,
+    registrationNumber: request?.registrationNumber,
+    requestTitle: request?.title,
+    senderName: sender?.name,
+    senderPosition: sender?.position,
+    departmentName: sender?.department,
+  });
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const request = requestMap.get(requestId);
@@ -67,13 +94,24 @@ export function LettersPanel({
     }
     setBusy(true);
     setError("");
+    let attachment = file;
+    try {
+      if (!attachment && attachFormat !== "none") {
+        const data = exportData(request);
+        attachment = attachFormat === "word" ? createWordFile(data) : await createPdfFile(data);
+      }
+    } catch {
+      setBusy(false);
+      setError("Imeshindikana kuunda nakala ya barua. Jaribu tena.");
+      return;
+    }
     const res = await sendStudentReply({
       requestId: request.id,
       kind: request.kind,
       replyType: "letter",
       subject,
       body,
-      file,
+      file: attachment,
     });
     setBusy(false);
     if (!res.ok) {
@@ -149,6 +187,44 @@ export function LettersPanel({
         </div>
 
         <div className="space-y-2">
+          <Label htmlFor="letter-format">Nakala ya barua</Label>
+          <select
+            id="letter-format"
+            className="mw-select w-full"
+            value={attachFormat}
+            onChange={(e) => setAttachFormat(e.target.value as "word" | "pdf" | "none")}
+          >
+            <option value="word">Word (.doc) — ambatisha kwenye barua</option>
+            <option value="pdf">PDF (.pdf) — ambatisha kwenye barua</option>
+            <option value="none">Hakuna — nitapakia faili mwenyewe</option>
+          </select>
+          <p className="text-xs text-muted-foreground">
+            Nakala hii itaundwa kutoka kwa maudhui ya barua na kuambatishwa kwa mwanafunzi.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!subject.trim() || !body.trim()}
+            onClick={() => downloadWordLetter(exportData(requestMap.get(requestId)))}
+          >
+            <Download className="h-4 w-4" /> Pakua Word
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!subject.trim() || !body.trim()}
+            onClick={() => void downloadPdfLetter(exportData(requestMap.get(requestId)))}
+          >
+            <Download className="h-4 w-4" /> Pakua PDF
+          </Button>
+        </div>
+
+        <div className="space-y-2">
           <Label htmlFor="letter-file" className="flex items-center gap-1">
             <Paperclip className="h-4 w-4" /> {t("mw.reply_attachment")}
           </Label>
@@ -159,7 +235,9 @@ export function LettersPanel({
             accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
-          <p className="text-xs text-muted-foreground">{t("mw.reply_file_hint")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t("mw.reply_file_hint")} Ukipakia faili hapa, litatumika badala ya nakala iliyoundwa.
+          </p>
         </div>
 
         <p className="mw-reply-visibility">
@@ -202,9 +280,34 @@ export function LettersPanel({
                       : t("mw.unknown_student")}
                   </p>
                   <p className="mw-message-body">{letter.body}</p>
-                  {letter.attachment_path && (
-                    <LetterAttachment path={letter.attachment_path} name={letter.attachment_name} />
-                  )}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        downloadWordLetter(exportData(request, letter.subject, letter.body))
+                      }
+                    >
+                      <Download className="h-4 w-4" /> Word
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        void downloadPdfLetter(exportData(request, letter.subject, letter.body))
+                      }
+                    >
+                      <Download className="h-4 w-4" /> PDF
+                    </Button>
+                    {letter.attachment_path && (
+                      <LetterAttachment
+                        path={letter.attachment_path}
+                        name={letter.attachment_name}
+                      />
+                    )}
+                  </div>
                 </li>
               );
             })}
@@ -229,7 +332,7 @@ function LetterAttachment({ path, name }: { path: string; name: string | null })
     window.open(url, "_blank", "noopener,noreferrer");
   };
   return (
-    <Button variant="outline" size="sm" className="mt-2" onClick={open} disabled={busy}>
+    <Button variant="outline" size="sm" onClick={open} disabled={busy}>
       <Download className="h-4 w-4" /> {name ?? t("mw.download")}
     </Button>
   );

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, GraduationCap, Languages } from "lucide-react";
+import { Menu, X, GraduationCap, Languages, LogIn } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useResolvedUrl } from "@/lib/storage-url";
@@ -18,9 +18,12 @@ const nav = [
   { to: "/matangazo", key: "nav.news" },
   { to: "/ubunifu", key: "nav.innovation" },
   { to: "/mahafa", key: "nav.grad" },
-  { to: "/fuatilia", key: "nav.track" },
+  { to: "/students", key: "nav.students" },
+  { to: "/students/login", key: "nav.student_login" },
   { to: "/jisajili", key: "nav.register" },
 ] as const;
+
+const exactNav = new Set(["/", "/students", "/students/login"]);
 
 
 
@@ -55,6 +58,7 @@ function LangToggle({ className = "" }: { className?: string }) {
 export function Header() {
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [isStudent, setIsStudent] = useState(false);
   const settings = useSiteSettings();
   const logoUrl = useResolvedUrl(settings?.logo_url);
   const mumLogoUrl = useResolvedUrl(settings?.mum_logo_url);
@@ -63,8 +67,12 @@ export function Header() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       setUserId(session?.user?.id ?? null);
+      setIsStudent(Boolean(session?.user?.user_metadata?.registration_number));
     });
-    supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user?.id ?? null));
+    supabase.auth.getSession().then(({ data }) => {
+      setUserId(data.session?.user?.id ?? null);
+      setIsStudent(Boolean(data.session?.user?.user_metadata?.registration_number));
+    });
     return () => subscription.unsubscribe();
   }, []);
 
@@ -105,13 +113,27 @@ export function Header() {
                 to={n.to}
                 className="nav-link"
                 activeProps={{ className: "nav-link nav-link-active" }}
-                activeOptions={{ exact: n.to === "/" }}
+                activeOptions={{ exact: exactNav.has(n.to) }}
               >
                 {t(n.key)}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2 justify-end">
+            {!userId && (
+              <Button asChild size="sm" className="hidden font-semibold sm:inline-flex">
+                <Link to="/students/login" aria-label={t("nav.student_login")}>
+                  <LogIn className="mr-1.5 h-4 w-4" /> {t("nav.login")}
+                </Link>
+              </Button>
+            )}
+            {userId && (
+              <Button asChild size="sm" variant="outline">
+                <Link to={isStudent ? "/students/dashboard" : "/admin"}>
+                  {isStudent ? "Akaunti Yangu" : t("nav.dashboard")}
+                </Link>
+              </Button>
+            )}
             <LangToggle />
           </div>
 
@@ -121,6 +143,19 @@ export function Header() {
         <div className="lg:hidden flex items-center justify-between pt-2">
           <Link to="/" className="font-bold text-primary text-base">MUMSO</Link>
           <div className="flex items-center gap-2">
+            {!userId && (
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
+                className="h-9 px-2.5 font-semibold"
+                title={t("nav.student_login")}
+              >
+                <Link to="/students/login" aria-label={t("nav.student_login")}>
+                  <LogIn className="mr-1 h-4 w-4" /> {t("nav.login")}
+                </Link>
+              </Button>
+            )}
             <LangToggle />
             <button className="rounded-lg p-2 transition hover:bg-secondary" onClick={() => setOpen(!open)} aria-label={t("nav.menu")} aria-expanded={open}>
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -130,21 +165,40 @@ export function Header() {
       </div>
       {open && (
         <div className="mobile-drawer lg:hidden border-t border-border bg-background px-4 py-3 space-y-1">
-          {nav.map((n) => (
+          {!userId && (
+            <Link
+              to="/students/login"
+              onClick={() => setOpen(false)}
+              className="block pb-2"
+            >
+              <Button className="w-full" size="sm">
+                <LogIn className="mr-2 h-4 w-4" /> {t("nav.student_login")}
+              </Button>
+            </Link>
+          )}
+          {nav
+            .filter((n) => !(!userId && n.to === "/students/login"))
+            .map((n) => (
             <Link
               key={n.to}
               to={n.to}
               onClick={() => setOpen(false)}
               className="nav-link nav-link-block"
               activeProps={{ className: "nav-link nav-link-block nav-link-active" }}
-              activeOptions={{ exact: n.to === "/" }}
+              activeOptions={{ exact: exactNav.has(n.to) }}
             >
               {t(n.key)}
             </Link>
           ))}
           {userId && (
-            <Link to="/admin" onClick={() => setOpen(false)} className="block pt-2">
-              <Button className="w-full" size="sm">{t("nav.dashboard")}</Button>
+            <Link
+              to={isStudent ? "/students/dashboard" : "/admin"}
+              onClick={() => setOpen(false)}
+              className="block pt-2"
+            >
+              <Button className="w-full" size="sm">
+                {isStudent ? "Akaunti Yangu" : t("nav.dashboard")}
+              </Button>
             </Link>
           )}
 

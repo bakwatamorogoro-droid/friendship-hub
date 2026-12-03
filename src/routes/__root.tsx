@@ -10,6 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { LogIn } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { VisitorTracker } from "@/components/DailyVisitors";
@@ -172,9 +173,17 @@ function RootComponent() {
                 >
                   {isResults ? `← ${t("results.back_track")}` : `← ${t("common.back_services")}`}
                 </Link>
-                <span className="text-sm font-bold uppercase tracking-[0.14em] text-primary">
-                  MUMSO
-                </span>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/students/login"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-1.5 text-[11px] font-bold text-primary-foreground transition hover:bg-primary/90 sm:px-3 sm:text-xs"
+                  >
+                    <LogIn className="h-3.5 w-3.5" /> {t("nav.student_login")}
+                  </Link>
+                  <span className="hidden text-sm font-bold uppercase tracking-[0.14em] text-primary sm:inline">
+                    MUMSO
+                  </span>
+                </div>
               </div>
             </div>
           ) : (

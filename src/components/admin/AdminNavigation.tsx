@@ -20,6 +20,7 @@ import {
   PanelLeftOpen,
   Home,
   LayoutDashboard,
+  LogIn,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -149,8 +150,16 @@ export function AdminNavigation({
       </TabsList>
       <div className="mt-auto border-t border-sidebar-border">
         <Link
+          to="/students/login"
+          className="flex items-center gap-3 px-5 py-4 text-sm text-sidebar-foreground/70 transition hover:text-sidebar-foreground"
+          title={t("nav.student_login")}
+        >
+          <LogIn className="h-4 w-4 shrink-0" />
+          {!collapsed && t("nav.student_login")}
+        </Link>
+        <Link
           to="/"
-          className="flex items-center gap-3 px-5 py-5 text-sm text-sidebar-foreground/70 transition hover:text-sidebar-foreground"
+          className="flex items-center gap-3 px-5 py-4 text-sm text-sidebar-foreground/70 transition hover:text-sidebar-foreground"
           title={t("mgmt.site")}
         >
           <Home className="h-4 w-4 shrink-0" />

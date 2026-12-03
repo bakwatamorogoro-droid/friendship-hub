@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { GraduationCap, MapPin, Send, ShieldCheck } from "lucide-react";
+import { GraduationCap, KeyRound, MapPin, Send, ShieldCheck } from "lucide-react";
 import { FormSection } from "@/components/FormSection";
 import { rememberStudentReg } from "@/lib/student-registration";
 import { CAMPUS_RADIUS_M, useCampusGate } from "@/lib/geofence";
@@ -42,25 +42,34 @@ export const Route = createFileRoute("/jisajili")({
 
 const YEARS = ["1", "2", "3", "4", "5"];
 
-const schema = z.object({
-  full_name: z.string().trim().min(4).max(120),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[+0-9\s-]{7,20}$/),
-  registration_number: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9][A-Z0-9/._ -]{3,59}$/),
-  year_of_study: z.string().min(1),
-  course: z.string().trim().min(2).max(120),
-});
+const schema = z
+  .object({
+    full_name: z.string().trim().min(4, "Jina kamili linahitajika.").max(120),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[+0-9\s-]{7,20}$/, "Namba ya simu si sahihi."),
+    registration_number: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9][A-Z0-9/._ -]{3,59}$/, "Namba ya usajili si sahihi."),
+    year_of_study: z.string().min(1, "Chagua mwaka wa masomo."),
+    course: z.string().trim().min(2, "Kozi inahitajika.").max(120),
+    email: z.string().trim().email("Barua pepe si sahihi.").max(160),
+    password: z.string().min(8, "Nenosiri liwe na herufi 8 au zaidi.").max(72),
+    confirm_password: z.string().min(8, "Rudia nenosiri lako.").max(72),
+  })
+  .refine((data) => data.password === data.confirm_password, {
+    path: ["confirm_password"],
+    message: "Nenosiri hazifanani.",
+  });
 
 function StudentSignupPage() {
   const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [signupError, setSignupError] = useState("");
   const gate = useCampusGate();
   const [form, setForm] = useState({
     full_name: "",
@@ -68,15 +77,19 @@ function StudentSignupPage() {
     registration_number: "",
     year_of_study: "",
     course: "",
+    email: "",
+    password: "",
+    confirm_password: "",
   });
 
   const years = YEARS.map((y) => `${t("form.year")} ${y}`);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSignupError("");
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
-      showStatus("error", t("form.fill_all"));
+      showStatus("error", parsed.error.issues[0]?.message ?? t("form.fill_all"));
       return;
     }
     if (gate.status !== "inside") {
@@ -84,24 +97,83 @@ function StudentSignupPage() {
       return;
     }
     setLoading(true);
-    const { error } = await (supabase.from("students") as any).insert({
-      ...parsed.data,
+    const {
+      email,
+      password,
+      full_name,
+      phone,
+      registration_number,
+      year_of_study,
+      course,
+    } = parsed.data;
+
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name,
+          phone,
+          registration_number,
+          year_of_study,
+          course,
+          role: "student",
+        },
+      },
+    });
+
+    if (authError) {
+      setLoading(false);
+      const raw = authError.message.toLowerCase();
+      const message = raw.includes("already")
+        ? "Barua pepe hii imetumika. Ingia kwenye akaunti yako."
+        : raw.includes("invalid") && raw.includes("email")
+          ? "Barua pepe hii haikubaliwi. Tumia barua pepe halisi (mf. Gmail, Yahoo au barua pepe ya chuo)."
+          : authError.message;
+      setSignupError(message);
+      showStatus("error", message);
+      return;
+    }
+
+    if (!authData.session || authData.user?.identities?.length === 0) {
+      setLoading(false);
+      const message =
+        "Barua pepe hii inaweza kuwa imetumika. Ingia kwenye akaunti yako au tumia barua pepe nyingine.";
+      setSignupError(message);
+      showStatus("error", message);
+      return;
+    }
+
+    const { error: insertError } = await (supabase.from("students") as any).insert({
+      full_name,
+      phone,
+      registration_number,
+      year_of_study,
+      course,
       latitude: gate.lat,
       longitude: gate.lng,
     });
     setLoading(false);
-    if (error) {
+
+    if (insertError && insertError.code !== "23505") {
       showStatus(
         "error",
-        error.message.includes("duplicate") || error.code === "23505"
-          ? t("form.reg_verified")
-          : `${t("form.error_prefix")}: ${error.message}`,
+        `Akaunti imefunguliwa lakini taarifa za mwanafunzi hazijahifadhiwa: ${insertError.message}`,
       );
-      return;
     }
-    rememberStudentReg(parsed.data.registration_number);
+
+    rememberStudentReg(registration_number);
     setDone(true);
-    setForm({ full_name: "", phone: "", registration_number: "", year_of_study: "", course: "" });
+    setForm({
+      full_name: "",
+      phone: "",
+      registration_number: "",
+      year_of_study: "",
+      course: "",
+      email: "",
+      password: "",
+      confirm_password: "",
+    });
   };
 
   return (
@@ -118,14 +190,20 @@ function StudentSignupPage() {
       {done ? (
         <div className="digital-card text-center">
           <ShieldCheck className="mx-auto h-12 w-12 text-primary" />
-          <h2 className="mt-3 text-xl font-bold">{t("common.success")}</h2>
-          <p className="mt-2 text-muted-foreground">{t("signup.lead")}</p>
+          <h2 className="mt-3 text-xl font-bold">Akaunti yako imefunguliwa!</h2>
+          <p className="mt-2 text-muted-foreground">
+            Sasa unaweza kuingia MUMSO Students kufuatilia maombi yako, kupokea majibu na
+            barua kutoka kwa viongozi.
+          </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Button asChild>
-              <Link to="/huduma">{t("home.cta_service")}</Link>
+              <Link to="/students/dashboard">Nenda kwenye akaunti yangu</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/students/login">Ingia</Link>
             </Button>
             <Button variant="outline" onClick={() => setDone(false)}>
-              {t("signup.title")}
+              Jisajili mwingine
             </Button>
           </div>
         </div>
@@ -223,7 +301,62 @@ function StudentSignupPage() {
             </div>
           </FormSection>
 
-          <FormSection step={2} title={t("form.step_submit")}>
+          <FormSection
+            step={2}
+            title="Akaunti ya MUMSO Students"
+            hint="Utaitumia kuingia, kufuatilia maombi yako na kupokea majibu."
+          >
+            <div className="form-grid">
+              <div className="space-y-2 digital-field">
+                <Label>Barua pepe *</Label>
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="jina@mfano.com"
+                  required
+                />
+              </div>
+              <div className="space-y-2 digital-field">
+                <Label className="flex items-center gap-1.5">
+                  <KeyRound className="h-4 w-4" /> Nenosiri *
+                </Label>
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  minLength={8}
+                  required
+                />
+              </div>
+              <div className="space-y-2 digital-field">
+                <Label>Rudia nenosiri *</Label>
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  value={form.confirm_password}
+                  onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
+                  minLength={8}
+                  required
+                />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Nenosiri liwe na herufi 8 au zaidi. Utalitumia kuingia kwenye MUMSO Students.
+            </p>
+          </FormSection>
+
+          <FormSection step={3} title={t("form.step_submit")}>
+            {signupError && (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                {signupError}{" "}
+                <Link to="/students/login" className="font-semibold underline">
+                  Ingia hapa
+                </Link>
+              </div>
+            )}
             <Button type="submit" size="lg" className="form-submit" disabled={loading}>
               <Send className="mr-2 h-5 w-5" />
               {loading ? t("common.sending") : t("signup.title")}

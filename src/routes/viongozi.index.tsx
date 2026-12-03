@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Search, Users, UserPlus } from "lucide-react";
+import { useMemo } from "react";
+import { Users, UserPlus } from "lucide-react";
 import { LeaderCard } from "@/components/LeadershipSection";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { sortFeaturedLeaders } from "@/lib/featured-leaders";
 import { useI18n } from "@/lib/i18n";
 import { useLeaders } from "@/lib/use-leaders";
 
@@ -31,15 +31,7 @@ export const Route = createFileRoute("/viongozi/")({
 function LeadersPage() {
   const { leaders, loading } = useLeaders();
   const { t } = useI18n();
-  const [q, setQ] = useState("");
-
-  const shown = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    if (!s) return leaders;
-    return leaders.filter((l) =>
-      `${l.full_name} ${l.position} ${l.short_message ?? ""}`.toLowerCase().includes(s),
-    );
-  }, [leaders, q]);
+  const featured = useMemo(() => sortFeaturedLeaders(leaders).slice(0, 3), [leaders]);
 
   return (
     <div>
@@ -52,10 +44,10 @@ function LeadersPage() {
           <p className="mx-auto mt-3 max-w-2xl text-primary-foreground/90 md:text-lg">
             {t("home.leaders_sub")}
           </p>
-          {!loading && leaders.length > 0 && (
+          {!loading && featured.length > 0 && (
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold backdrop-blur">
               <Users className="h-4 w-4" />
-              {leaders.length} {t("leaders.count")}
+              {featured.length} {featured.length === 1 ? t("leaders.count_one") : t("leaders.count")}
             </p>
           )}
         </div>
@@ -64,34 +56,16 @@ function LeadersPage() {
       <section className="page-shell section-y-sm">
         {loading ? (
           <p className="text-center text-muted-foreground">{t("common.loading")}</p>
-        ) : leaders.length === 0 ? (
+        ) : featured.length === 0 ? (
           <p className="text-center text-muted-foreground">{t("leaders.empty")}</p>
         ) : (
-          <>
-            <div className="mx-auto mb-8 max-w-md">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  aria-label={t("leaders.search")}
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder={t("leaders.search")}
-                  className="bg-card pl-9"
-                />
+          <div className="flex flex-wrap justify-center gap-6">
+            {featured.map((l) => (
+              <div key={l.id} className="w-full max-w-sm">
+                <LeaderCard leader={l} />
               </div>
-            </div>
-            {shown.length === 0 ? (
-              <p className="text-center text-muted-foreground">
-                {t("leaders.none_match")} “{q}”.
-              </p>
-            ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {shown.map((l) => (
-                  <LeaderCard key={l.id} leader={l} />
-                ))}
-              </div>
-            )}
-          </>
+            ))}
+          </div>
         )}
       </section>
 

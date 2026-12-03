@@ -142,3 +142,19 @@ Utafutaji (`web-search.server.ts`): **DuckDuckGo Lite** (`POST https://lite.duck
 - Env vars za Vercel: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (legacy `service_role` JWT, si `sb_secret_`).
 - `.vercel/` imo kwenye `.gitignore`.
 - Ongeza domain ya Vercel kwenye Supabase Auth → URL Configuration.
+
+## MUMSO Students portal + barua Word/PDF (imetumika 2026-12-02)
+**Akaunti ya mwanafunzi:** `src/routes/jisajili.tsx` huunda Supabase auth user (`signUp` na email + password + metadata) kisha huingiza `students` row (lat/lng za chuo). RLS ya `students` inaruhusu insert ya mtumiaji aliyeingia (imejaribiwa 201). Kurasa mpya: `/students` (landing), `/students/login`, `/students/dashboard` (fuatilia maombi, taarifa, viungo vya kutuma), `/students/forgot` (OTP/kiungo kwa barua pepe), `/students/reset` (nenosiri jipya). `/fuatilia` ni redirect hadi `/students`.
+
+**Menyu:** `Header.tsx` ina kiungo **“Ingia (Mwanafunzi)”** -> `/students/login`, pamoja na kitufe cha **“Ingia”** upande wa kulia (desktop) na kitufe cha maandishi kwenye mobile. `/students` na `/students/login` hutumia active matching ya exact (`exactNav`) ili zisionekane zote mbili zikiwa active. Kwa kuwa kurasa za fomu (mf. `/jisajili`, `/login`) huficha `Header`, `__root.tsx` ina kiungo cha “Ingia (Mwanafunzi)” kwenye bar ya juu ya fomu; `AdminNavigation` ina kiungo hicho pia kwenye footer ya sidebar.
+
+
+**Ugawaji wa maombi:** `admin.tsx` hupakia kwa `myDeptId`: admin (`role=admin`) → `null` = maombi yote; kiongozi (`role=leader`) → `department_id` yake pekee. `MinistryWorkspace` (WOD/PD dashboard) hupokea `role` na `LettersPanel` inaonyesha "Idara yako pekee".
+
+**Barua:** `src/lib/letter-export.ts` huzalisha Word (`.doc` ya HTML) na PDF (`jspdf`, dynamic import). `LettersPanel` ina chaguo la nakala (Word/PDF/Hakuna); ikiwa hakuna faili lililopakiwa, hutengeneza nakala na kuambatisha kwenye `request_replies` kupitia `sendStudentReply`. Mwanafunzi huiona kwenye dashboard na kuipakua. `jspdf` imeongezwa kwenye `package.json`.
+
+**Mipaka:** kujisajili bado kunahitaji GPS ya chuo (geofence); kuingia/kufuatilia/kubadilisha nenosiri hufanya kazi popote. Supabase hukataa domain za majaribio kama `example.com` kwenye OTP — tumia barua pepe halisi (Gmail/Yahoo/chuo). SMS/phone OTP haijawashwa; njia ya kawaida ni barua pepe.
+
+
+## Viongozi: picha ndogo + nyadhifa tatu (2026-12-02)
+Sehemu ya "Kutana na Viongozi Wetu" (homepage) na `/viongozi` zinaonyesha **Makamu wa Rais, Waziri Mkuu/Katibu Mkuu, na Katibu** tu kupitia `src/lib/featured-leaders.ts` (`sortFeaturedLeaders`). "Waziri Mkuu" ni jina la umma la "Katibu Mkuu" kwenye mfumo huu, kwa hiyo helper inakubali majina yote mawili. `LeaderCard` sasa ni kadi ya mlalo yenye picha ndogo (`h-24 w-24` / `sm:h-28 sm:w-28`) badala ya picha kubwa ya `aspect-[4/5]`; kadi hupangwa kwa `flex flex-wrap justify-center` ili kiongozi mmoja abaki katikati. Kama database ina kiongozi mmoja tu, sehemu itaonyesha kadi moja — wengine wataonekana mara tu wasifu wao utakapochapishwa.

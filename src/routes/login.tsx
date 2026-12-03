@@ -134,11 +134,19 @@ function LoginPage() {
             </Button>
           </Link>
           <Link
-            to="/fuatilia"
+            to="/students"
             className="inline-block font-medium text-primary underline underline-offset-4"
           >
             {t("login.track")}
           </Link>
+          <div>
+            <Link
+              to="/students/forgot"
+              className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+            >
+              Nimesahau nenosiri (barua pepe)
+            </Link>
+          </div>
         </div>
       </div>
     </div>

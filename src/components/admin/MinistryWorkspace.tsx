@@ -152,7 +152,17 @@ export function MinistryWorkspace({
 
       {section === "maombi" && <StudentRequestsPanel requests={requests} onChanged={onSaved} />}
 
-      {section === "barua" && <LettersPanel requests={requests} onChanged={onSaved} />}
+      {section === "barua" && (
+        <LettersPanel
+          requests={requests}
+          onChanged={onSaved}
+          sender={{
+            name: role.displayName,
+            position: role.position ?? undefined,
+            department: role.departmentName ?? undefined,
+          }}
+        />
+      )}
 
       {section === "wanafunzi" && <StudentTracker depts={depts} />}
 
