@@ -76,8 +76,15 @@ function LeaderProfilePage() {
     ? departments.find((d) => d.id === leader.department_id)
     : departments.find((d) => d.leader_name === leader.full_name);
 
-  // Viongozi wengine, kwa kuonyesha uhusiano wa uongozi bila kuonyesha wote.
-  const peers = leaders.filter((l) => l.id !== leader.id).slice(0, 4);
+  // Viongozi wengine wa wizara hii pekee; kila ukurasa uonyeshe wizara yake.
+  const peers = leaders
+    .filter(
+      (l) =>
+        l.id !== leader.id &&
+        leader.department_id &&
+        l.department_id === leader.department_id,
+    )
+    .slice(0, 4);
 
   const share = async () => {
     const url = `${window.location.origin}/viongozi/${leader.slug}`;

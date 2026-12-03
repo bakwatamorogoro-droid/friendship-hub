@@ -144,7 +144,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const formOnly = isFormOnlyPath(pathname);
   const isResults = pathname === "/matokeo";
-  const management = pathname === "/admin";
+  const management = pathname.startsWith("/admin");
 
   return (
     <QueryClientProvider client={queryClient}>

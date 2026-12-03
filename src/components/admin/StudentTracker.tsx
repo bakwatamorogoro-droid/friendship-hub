@@ -28,11 +28,17 @@ import {
  * Ufuatiliaji wa mwanafunzi: taarifa zake, maombi yake yote, hatua iliyofikiwa
  * na historia kamili ya mabadiliko.
  */
-export function StudentTracker({ depts }: { depts: Array<{ id?: string; name?: string }> }) {
+export function StudentTracker({
+  depts,
+  departmentId,
+}: {
+  depts: Array<{ id?: string; name?: string }>;
+  departmentId?: string | null;
+}) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
-  const [overview, setOverview] = useState<StudentOverview | null>(null);
+  const [rawOverview, setOverview] = useState<StudentOverview | null>(null);
   const [searched, setSearched] = useState(false);
   const [approvalFor, setApprovalFor] = useState<StudentRequest | null>(null);
   const [approvalOpen, setApprovalOpen] = useState(false);
@@ -44,6 +50,19 @@ export function StudentTracker({ depts }: { depts: Array<{ id?: string; name?: s
       ),
     [depts],
   );
+
+  // Kiongozi wa idara haoni maombi ya idara nyingine, hata ya mwanafunzi yule yule.
+  const overview = useMemo(() => {
+    if (!rawOverview || !departmentId) return rawOverview;
+    const requests = rawOverview.requests.filter((r) => r.department_id === departmentId);
+    const requestIds = new Set(requests.map((r) => r.id));
+    const history = rawOverview.history.filter((h) => requestIds.has(h.request_id));
+    const approvals = rawOverview.approvals.filter(
+      (a) =>
+        a.target_department_id === departmentId || a.submitted_department_id === departmentId,
+    );
+    return { ...rawOverview, requests, history, approvals };
+  }, [rawOverview, departmentId]);
 
   const run = async (e?: React.FormEvent) => {
     e?.preventDefault();

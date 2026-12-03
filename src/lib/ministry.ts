@@ -418,14 +418,17 @@ export function useMinistryRole(): MinistryRole {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+
+    const load = async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
+      if (!alive) return;
       if (!user) {
-        if (alive) setState((s) => ({ ...s, ready: true }));
+        setState((s) => ({ ...s, ready: true }));
         return;
       }
+
       const displayName: string = user.user_metadata?.full_name ?? "";
       const { data: roles } = await db()
         .from("user_roles")
@@ -473,9 +476,39 @@ export function useMinistryRole(): MinistryRole {
           displayName,
         });
       }
-    })();
+    };
+
+    void load();
+    // Baada ya login/logout, wasifu huu lazima ujipange upya; vinginevyo
+    // kiongozi anaweza kuonekana bila wizara hadi apakie ukurasa tena.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!alive) return;
+      if (session?.user) {
+        // Supabase hushikilia auth lock wakati wa callback; subiri kidogo
+        // kabla ya kufanya maswali mapya ili kuepuka deadlock.
+        setTimeout(() => {
+          if (alive) void load();
+        }, 0);
+      }
+      else
+        setState((s) => ({
+          ...s,
+          ready: true,
+          isAdmin: false,
+          isLeader: false,
+          departmentId: null,
+          departmentName: null,
+          departmentSlug: null,
+          isNewsMinistry: false,
+          isCabinet: false,
+          isPresident: false,
+          isPrimeMinister: false,
+        }));
+    });
+
     return () => {
       alive = false;
+      subscription.unsubscribe();
     };
   }, []);
 

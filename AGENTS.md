@@ -169,3 +169,10 @@ Project: `prj_zc8qZGYSamzkm9FDgczTle0ARvRE`; team: `team_Vdk2Y0gDRdZqQuxP6yvdHlM
 
 ## Kuingia kwa mwanafunzi: REG + nenosiri (imetumika 2026-12-02)
 `/students/login` haitumii barua pepe; inatumia **namba ya usajili (REG)**. `studentLogin` (`src/lib/student-auth.functions.ts`) hupata auth user kwa `user_metadata.registration_number` kupitia `supabaseAdmin.auth.admin.listUsers` (service role), hufanya `signInWithPassword` upande wa seva, na hurudisha session tokens; client huita `supabase.auth.setSession`. Hii inahitaji `SUPABASE_SERVICE_ROLE_KEY` kwenye seva. Hitilafu zote hurudisha ujumbe mmoja: "Namba ya usajili au nenosiri si sahihi." Nenosiri la kusahau bado linatumia barua pepe. Imethibitishwa kwa akaunti ya muda kwenye production kisha kufutwa.
+
+## Dashibodi za wizara + Wizara ya Habari (imethibitishwa 2026-12-03)
+- `/admin` ni ukurasa kamili: `__root.tsx` (`management = pathname.startsWith("/admin")`) huficha `Header` ya tovuti. `Header.tsx` pia hufunga drawer ya simu kila pathname inabadilika.
+- Kila kiongozi huona wizara yake pekee: `MinistryWorkspace` hupokea `role.departmentId`; `StudentTracker` huchuja `requests`, `history`, na `approvals` kwa `departmentId`; `viongozi.$slug` huonyesha viongozi wenzake wa idara moja tu. Admin huona zote.
+- **Wizara ya Habari** (`departments.slug = "habari"`): `useMinistryRole().isNewsMinistry` hufungua sehemu ya **Matangazo** (default) na `AnnouncementManager` yenye `canPublish`; inaweza kuhariri/kuchapisha/kurejesha matangazo yote, kupokea maombi ya idhini, na kuona ujumbe wa viongozi kwenye inbox ya Habari. Viongozi wengine huwasilisha matangazo yao kwa Habari (status `pending`).
+- **Muhimu:** `useMinistryRole` na `useNewsroomRole` sasa husikiliza `supabase.auth.onAuthStateChange` na kujipakia upya baada ya login. Bila hii, kiongozi anaweza kuonekana bila wizara hadi apakie ukurasa tena.
+- Uthibitisho wa production ulifanyika kwa akaunti za muda (kiongozi wa Afya + kiongozi wa Habari) na data za majaribio; zote zilifutwa. Baada ya deploy, tumia URL yenye cache-bust (`/admin?fresh=2`) kuona bundle mpya.

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X, GraduationCap, Languages, LogIn } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,6 +63,12 @@ export function Header() {
   const logoUrl = useResolvedUrl(settings?.logo_url);
   const mumLogoUrl = useResolvedUrl(settings?.mum_logo_url);
   const { t } = useI18n();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Ukurasa mpya = menyu ya simu ifungwe, isibaki juu ya ukurasa.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {

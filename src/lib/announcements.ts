@@ -209,12 +209,14 @@ export function useNewsroomRole(): NewsroomRole {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+
+    const load = async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
+      if (!alive) return;
       if (!user) {
-        if (alive) setState((s) => ({ ...s, ready: true }));
+        setState((s) => ({ ...s, ready: true }));
         return;
       }
       const { data: roles } = await (supabase.from("user_roles") as any)
@@ -237,9 +239,32 @@ export function useNewsroomRole(): NewsroomRole {
       if (alive) {
         setState({ ready: true, isAdmin, isNewsMinistry, departmentId, departmentName });
       }
-    })();
+    };
+
+    void load();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!alive) return;
+      if (session?.user) {
+        // Supabase hushikilia auth lock wakati wa callback; subiri kidogo
+        // kabla ya kufanya maswali mapya ili kuepuka deadlock.
+        setTimeout(() => {
+          if (alive) void load();
+        }, 0);
+      }
+      else
+        setState((s) => ({
+          ...s,
+          ready: true,
+          isAdmin: false,
+          isNewsMinistry: false,
+          departmentId: null,
+          departmentName: null,
+        }));
+    });
+
     return () => {
       alive = false;
+      subscription.unsubscribe();
     };
   }, []);
 

@@ -134,6 +134,17 @@ export function AnnouncementManager({
     [rows, departmentId],
   );
 
+  // Kiongozi wa kawaida huona matangazo yake na yaliyochapishwa hadharani pekee.
+  const visibleRows = useMemo(
+    () =>
+      canPublish
+        ? rows
+        : rows.filter(
+            (r) => r.status === "published" || r.author_department_id === departmentId,
+          ),
+    [rows, canPublish, departmentId],
+  );
+
   const reset = () => {
     setDraft(emptyDraft());
     setReviewNote("");
@@ -495,7 +506,7 @@ export function AnnouncementManager({
       <TabsContent value="all" className="space-y-4">
         {loading ? (
           <p className="empty-state">{t("common.loading")}</p>
-        ) : rows.length === 0 ? (
+        ) : visibleRows.length === 0 ? (
           <p className="empty-state">{t("news.empty")}</p>
         ) : (
           <div className="space-y-3">
@@ -504,7 +515,7 @@ export function AnnouncementManager({
                 {t("news.my_submissions")} ({mine.length})
               </h3>
             )}
-            {rows.map((row) => (
+            {visibleRows.map((row) => (
               <div key={row.id} className="surface flex flex-wrap items-center gap-4 p-4">
                 {row.image_url ? (
                   <img
@@ -545,7 +556,8 @@ export function AnnouncementManager({
                       {t("news.unpublish")}
                     </Button>
                   )}
-                  {(canPublish || row.author_department_id === departmentId) && (
+                  {(canPublish ||
+                    (row.author_department_id === departmentId && row.status !== "published")) && (
                     <Button size="sm" variant="outline" onClick={() => startEdit(row)}>
                       {t("common.edit")}
                     </Button>

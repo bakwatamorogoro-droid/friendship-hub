@@ -42,12 +42,21 @@ import { ApprovalsPanel } from "@/components/admin/ApprovalsPanel";
 import { DocumentsPanel } from "@/components/admin/DocumentsPanel";
 import { StudentRequestsPanel } from "@/components/admin/StudentRequestsPanel";
 import { LettersPanel } from "@/components/admin/LettersPanel";
+import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
 import { buildDepartmentRequests } from "@/lib/department-requests";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
 
-type Section = "maombi" | "barua" | "wanafunzi" | "idhini" | "nyaraka" | "ripoti" | "mawasiliano";
+type Section =
+  | "maombi"
+  | "barua"
+  | "wanafunzi"
+  | "idhini"
+  | "nyaraka"
+  | "ripoti"
+  | "mawasiliano"
+  | "matangazo";
 
 /**
  * Paneli ya kiongozi: maombi ya wanafunzi wa idara yake, majibu na barua,
@@ -72,6 +81,11 @@ export function MinistryWorkspace({
   const { t } = useI18n();
   const [section, setSection] = useState<Section>("maombi");
   const deptName = role.departmentName ?? t("mw.my_ministry");
+
+  // Wizara ya Habari ianze kwenye kazi yake kuu: matangazo.
+  useEffect(() => {
+    if (role.isNewsMinistry) setSection("matangazo");
+  }, [role.isNewsMinistry]);
   const requests = useMemo(
     () => buildDepartmentRequests(deptSubs, challenges, role.departmentId),
     [deptSubs, challenges, role.departmentId],
@@ -91,6 +105,14 @@ export function MinistryWorkspace({
     { key: "ripoti", label: t("mw.report"), icon: FileText },
     { key: "mawasiliano", label: t("mw.messages"), icon: MessageSquare },
   ];
+
+  if (role.isNewsMinistry) {
+    sections.splice(1, 0, {
+      key: "matangazo",
+      label: t("mgmt.tab_announce"),
+      icon: Megaphone,
+    });
+  }
 
   return (
     <div className="mw-shell">
@@ -164,7 +186,17 @@ export function MinistryWorkspace({
         />
       )}
 
-      {section === "wanafunzi" && <StudentTracker depts={depts} />}
+      {section === "wanafunzi" && (
+        <StudentTracker depts={depts} departmentId={role.departmentId} />
+      )}
+
+      {section === "matangazo" && role.isNewsMinistry && (
+        <AnnouncementManager
+          canPublish
+          departmentId={role.departmentId}
+          departmentName={role.departmentName}
+        />
+      )}
 
       {section === "idhini" && (
         <ApprovalsPanel canDecide={role.isNewsMinistry || role.isAdmin} userId={userId} />
@@ -218,13 +250,15 @@ function WeeklyReportPanel({
   }, [deptSubs, challenges, currentWeek]);
 
   const reload = () => {
-    const scope = role.isCabinet ? {} : { departmentId: role.departmentId };
+    // Wizara ya Habari na kamati kuu huona ripoti za wizara zote.
+    const scope =
+      role.isCabinet || role.isNewsMinistry ? {} : { departmentId: role.departmentId };
     loadReports(scope).then(setReports);
   };
 
   useEffect(() => {
     reload();
-  }, [role.departmentId, role.isCabinet]);
+  }, [role.departmentId, role.isCabinet, role.isNewsMinistry]);
 
   const mine = reports.find(
     (r) => r.week_start === currentWeek && r.department_id === role.departmentId,
@@ -266,7 +300,9 @@ function WeeklyReportPanel({
     reload();
   };
 
-  const history = reports.filter((r) => r.department_id === role.departmentId);
+  const history = role.isNewsMinistry
+    ? reports
+    : reports.filter((r) => r.department_id === role.departmentId);
 
   return (
     <div className="mw-panel">
@@ -338,7 +374,7 @@ function WeeklyReportPanel({
                   </span>
                 </div>
                 <p className="mw-report-body">{r.summary}</p>
-                {role.isCabinet && (
+                {(role.isCabinet || role.isNewsMinistry) && (
                   <p className="mw-report-dept">{deptMap.get(r.department_id) ?? "-"}</p>
                 )}
                 {r.challenges && (
@@ -583,28 +619,32 @@ function MessagingPanel({
         </form>
       </div>
 
-      {role.isNewsMinistry && newsInbox.length > 0 && (
+      {role.isNewsMinistry && (
         <div className="mw-news-inbox">
           <h3 className="mw-subhead">
             <Megaphone className="h-4 w-4" /> {t("mw.news_requests")}
           </h3>
-          <ul className="mw-list">
-            {newsInbox.map((m) => (
-              <li key={m.id} className="mw-message">
-                <div className="mw-message-top">
-                  <strong>{m.subject}</strong>
-                  <span className="mw-count">
-                    {new Date(m.created_at).toLocaleDateString("sw-TZ")}
-                  </span>
-                </div>
-                <p className="mw-message-body">{m.body}</p>
-                <p className="mw-message-dept">
-                  {t("mw.from_ministry")}:{" "}
-                  {deptMap.get(m.sender_department_id ?? "") ?? t("mw.unknown_ministry")}
-                </p>
-              </li>
-            ))}
-          </ul>
+          {newsInbox.length === 0 ? (
+            <p className="mw-empty">{t("mw.no_inbox")}</p>
+          ) : (
+            <ul className="mw-list">
+              {newsInbox.map((m) => (
+                <li key={m.id} className="mw-message">
+                  <div className="mw-message-top">
+                    <strong>{m.subject}</strong>
+                    <span className="mw-count">
+                      {new Date(m.created_at).toLocaleDateString("sw-TZ")}
+                    </span>
+                  </div>
+                  <p className="mw-message-body">{m.body}</p>
+                  <p className="mw-message-dept">
+                    {t("mw.from_ministry")}:{" "}
+                    {deptMap.get(m.sender_department_id ?? "") ?? t("mw.unknown_ministry")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
