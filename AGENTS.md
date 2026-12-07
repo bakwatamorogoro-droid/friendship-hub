@@ -246,3 +246,13 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Simu (`max-width: 767px`) hutumia picha ya portrait **sharp** kama background (`--system-photo-image`), `background-attachment: fixed`, `background-position: center 38%` — hii inazuia picha kunyooka/kukatika vibaya kwenye kurasa ndefu.
 - Hero za simu zina `background-position: center 8%` ili sehemu ya juu ya jengo (tower/trees) ionekane, sio kibao cha "ADMINISTRATION BLOCK" nyuma ya maandishi.
 - Empty state ya `/viongozi` ina panel nyeupe ndogo ili maandishi yasomeke juu ya picha.
+
+## Background ya login ya wanafunzi (2026-12-02)
+- `.student-login-photo` (`src/styles.css`) inatumia picha ya jengo (`--hero-image`) chini ya gradient ya giza `rgba(2,24,38,.88→.64→.9)`; `background-attachment: fixed` kwenye desktop, `scroll` kwenye simu.
+- `src/routes/students.login.tsx` inatumia class hiyo badala ya gradient ya kijani/cyan ya awali.
+
+## Kikomo cha upload cha Vercel na njia ya inline (2026-12-07)
+- `POST /v2/files` ina kikomo cha **5000 uploads kwa siku** (`api-upload-free` 429). Ukikifikia, usijaribu tena; badala yake tumia deployment ya **inline base64**:
+  `files: [{ file, data: base64, encoding: "base64" }]` kwenye `POST /v13/deployments`. Payload ya repo hii ni ~4.8MB na inakubaliwa.
+- Bila `encoding: "base64"`, Vercel huhifadhi base64 kama maandishi na build hushindwa (`package.json: Unexpected token 'e'`).
+- Script: `/workspace/.vercel_deploy_inline.py` (haipo kwenye repo).

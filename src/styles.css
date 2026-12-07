@@ -293,6 +293,22 @@
   color: oklch(0.35 0.12 245);
   font-weight: 500;
 }
+.student-login-photo {
+  background-color: #021826;
+  background-image:
+    linear-gradient(160deg, rgba(2, 24, 38, 0.88) 0%, rgba(2, 24, 38, 0.64) 45%, rgba(2, 24, 38, 0.9) 100%),
+    var(--hero-image);
+  background-size: cover;
+  background-position: center 34%;
+  background-attachment: fixed;
+}
+@media (max-width: 767px) {
+  .student-login-photo {
+    background-position: center 20%;
+    background-attachment: scroll;
+  }
+}
+
 .app-photo-shell {
   background-color: var(--background);
   background-image: var(--system-photo-overlay), var(--system-photo-image);

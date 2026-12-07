@@ -93,7 +93,7 @@ function StudentLoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(145deg,#021826_0%,#06384f_45%,#0b5f7d_70%,#0e7490_100%)] text-cyan-50">
+    <div className="student-login-photo relative min-h-screen overflow-hidden text-cyan-50">
       <img
         src="/mumso-logo.jpg"
         alt=""
