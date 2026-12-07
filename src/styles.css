@@ -301,7 +301,12 @@
   background-attachment: fixed;
 }
 @media (max-width: 767px) {
-  .app-photo-shell { background-attachment: scroll; background-position: center 18%; }
+  .app-photo-shell {
+    background-attachment: fixed;
+    background-position: center 38%;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
 }
 
 .digital-page-hero {
@@ -753,7 +758,12 @@ html { font-size: 17px; }
 @media (max-width: 767px) {
   :root {
     --hero-image: url("/mumso-admin-block-portrait.jpg");
-    --system-photo-image: url("/mumso-admin-block-portrait-bg.jpg");
+    --system-photo-image: url("/mumso-admin-block-portrait.jpg");
+  }
+  .digital-page-hero,
+  .leader-profile-hero,
+  .service-form-page .digital-page-hero {
+    background-position: center 12%;
   }
   .management-layout { grid-template-columns: 72px minmax(0,1fr); }
   .management-sidebar:not(.is-collapsed) { width: 252px; position: fixed; left: 0; z-index: 45; box-shadow: var(--shadow-elegant); }
@@ -3316,4 +3326,13 @@ html { font-size: 17px; }
   margin-top: 0.5rem;
   font-size: 0.875rem; line-height: 1.65;
   color: var(--muted-foreground);
+}
+
+/* Simu: hero ionyeshe sehemu ya juu ya jengo, sio kibao cha jina lililo nyuma ya maandishi */
+@media (max-width: 767px) {
+  .digital-page-hero,
+  .leader-profile-hero,
+  .service-form-page .digital-page-hero {
+    background-position: center 8%;
+  }
 }

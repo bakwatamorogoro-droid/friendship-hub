@@ -241,3 +241,8 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Font kuu: **Plus Jakarta Sans** (fallback Inter, system-ui), inapakiwa kupitia Google Fonts kwenye `__root.tsx` `links`.
 - Weights: body 400, buttons/navigation 500, semiBold 600, main headings 700. `h1`–`h4` zina `letter-spacing: -0.02em`; `.section-title` 700.
 - `@theme inline` ina `--font-sans`; `body` inatumia `var(--font-sans)` pamoja na `-webkit-font-smoothing: antialiased`.
+
+## Background ya simu (2026-12-02)
+- Simu (`max-width: 767px`) hutumia picha ya portrait **sharp** kama background (`--system-photo-image`), `background-attachment: fixed`, `background-position: center 38%` — hii inazuia picha kunyooka/kukatika vibaya kwenye kurasa ndefu.
+- Hero za simu zina `background-position: center 8%` ili sehemu ya juu ya jengo (tower/trees) ionekane, sio kibao cha "ADMINISTRATION BLOCK" nyuma ya maandishi.
+- Empty state ya `/viongozi` ina panel nyeupe ndogo ili maandishi yasomeke juu ya picha.

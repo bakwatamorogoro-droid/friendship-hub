@@ -57,7 +57,9 @@ function LeadersPage() {
         {loading ? (
           <p className="text-center text-muted-foreground">{t("common.loading")}</p>
         ) : featured.length === 0 ? (
-          <p className="text-center text-muted-foreground">{t("leaders.empty")}</p>
+          <p className="mx-auto w-fit rounded-full border border-border bg-card/95 px-5 py-2 text-center text-muted-foreground shadow-sm">
+            {t("leaders.empty")}
+          </p>
         ) : (
           <div className="flex flex-wrap justify-center gap-6">
             {featured.map((l) => (
