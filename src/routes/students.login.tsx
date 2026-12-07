@@ -93,123 +93,132 @@ function StudentLoginPage() {
   };
 
   return (
-    <div className="page-shell py-10 md:py-16">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-cyan-100 bg-white shadow-[0_35px_90px_-50px_rgba(8,47,73,0.55)] lg:grid-cols-[0.9fr_1.1fr]">
-        <aside className="relative overflow-hidden bg-[linear-gradient(145deg,#031b2b_0%,#06384f_45%,#0e7490_100%)] p-8 text-cyan-50 md:p-10">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-cyan-400/20 blur-3xl" />
-          <div className="relative">
-            <Link to="/students" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-100/85 hover:text-white">
-              <ArrowLeft className="h-4 w-4" /> MUMSO Students
-            </Link>
+    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(145deg,#021826_0%,#06384f_45%,#0b5f7d_70%,#0e7490_100%)] text-cyan-50">
+      <img
+        src="/mumso-logo.jpg"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[72vh] w-[72vh] -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.06]"
+      />
+      <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-cyan-300/15 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-sky-300/15 blur-3xl" />
+
+      <div className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 py-5 md:px-6">
+        <header className="flex items-center justify-between gap-3">
+          <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold text-cyan-100/80 transition hover:text-white">
+            <ArrowLeft className="h-3.5 w-3.5" /> Tovuti
+          </Link>
+          <Link to="/students" className="text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-100/60 transition hover:text-cyan-100">
+            MUMSO Students
+          </Link>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center py-7">
+          <div className="text-center">
             <img
               src="/mumso-logo.jpg"
               alt="MUMSO"
-              className="mt-8 h-16 w-16 rounded-2xl border border-white/25 bg-white object-contain p-1 shadow-lg"
+              className="mx-auto h-24 w-24 rounded-[1.75rem] border border-white/25 bg-white object-contain p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)] md:h-32 md:w-32"
             />
-            <h1 className="mt-5 text-3xl font-black leading-tight md:text-4xl">
-              Karibu tena,
-              <span className="block text-cyan-200">mwanafunzi wa MUMSO.</span>
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-100 ring-1 ring-white/15">
+              <GraduationCap className="h-3.5 w-3.5" /> MUMSO Students
+            </span>
+            <h1 className="mt-3 text-2xl font-black leading-tight md:text-3xl">
+              Karibu tena, mwanafunzi.
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-cyan-50/85">
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-cyan-50/75 md:text-sm">
               Ingia kuona maombi yako, majibu ya viongozi na barua zako zote mahali pamoja.
             </p>
-            <ul className="mt-7 space-y-3 text-sm text-cyan-50/90">
-              <li className="flex items-start gap-2">
-                <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                Maombi yako yote na hatua zake.
-              </li>
-              <li className="flex items-start gap-2">
-                <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                Majibu na barua kutoka kwa idara husika.
-              </li>
-              <li className="flex items-start gap-2">
-                <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
-                Tuma ombi jipya bila kuingiza taarifa zako kila mara.
-              </li>
-            </ul>
           </div>
-        </aside>
 
-        <section className="p-6 md:p-10">
-          <div className="flex items-center gap-2 text-cyan-700">
-            <GraduationCap className="h-5 w-5" />
-            <span className="text-xs font-bold uppercase tracking-[0.18em]">MUMSO Students</span>
-          </div>
-          <h2 className="mt-2 text-2xl font-black text-foreground">Ingia kwenye akaunti yako</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Tumia namba yako ya usajili (REG) na nenosiri uliloweka wakati wa kujisajili.
-          </p>
-
-          <form onSubmit={submit} className="mt-6 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="student-reg" className="flex items-center gap-1.5">
-                <BadgeCheck className="h-4 w-4 text-cyan-600" /> Namba ya Usajili (REG)
-              </Label>
-              <Input
-                id="student-reg"
-                type="text"
-                autoComplete="username"
-                value={registrationNumber}
-                onChange={(e) => setRegistrationNumber(e.target.value)}
-                placeholder="MFANO: BCS/2024/12345"
-                required
-              />
+          <section className="mt-6 w-full max-w-md rounded-[1.75rem] border border-white/15 bg-white p-5 text-foreground shadow-[0_35px_90px_-40px_rgba(0,0,0,0.75)] md:p-6">
+            <div className="flex items-center gap-2 text-cyan-700">
+              <ShieldCheck className="h-4 w-4" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em]">Akaunti ya mwanafunzi</span>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="student-password" className="flex items-center gap-1.5">
-                <KeyRound className="h-4 w-4 text-cyan-600" /> Nenosiri
-              </Label>
-              <div className="relative">
+            <h2 className="mt-1.5 text-lg font-black">Ingia kwenye akaunti yako</h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Tumia namba yako ya usajili (REG) na nenosiri uliloweka wakati wa kujisajili.
+            </p>
+
+            <form onSubmit={submit} className="mt-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="student-reg" className="flex items-center gap-1.5 text-xs font-semibold">
+                  <BadgeCheck className="h-3.5 w-3.5 text-cyan-600" /> Namba ya Usajili (REG)
+                </Label>
                 <Input
-                  id="student-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
+                  id="student-reg"
+                  type="text"
+                  autoComplete="username"
+                  value={registrationNumber}
+                  onChange={(e) => setRegistrationNumber(e.target.value)}
+                  placeholder="MFANO: BCS/2024/12345"
                   required
-                  className="pr-11"
+                  className="h-10 text-sm"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-cyan-700"
-                  aria-label={showPassword ? "Ficha nenosiri" : "Onyesha nenosiri"}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="student-password" className="flex items-center gap-1.5 text-xs font-semibold">
+                  <KeyRound className="h-3.5 w-3.5 text-cyan-600" /> Nenosiri
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="student-password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    required
+                    className="h-10 pr-11 text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 grid w-10 place-items-center text-muted-foreground hover:text-cyan-700"
+                    aria-label={showPassword ? "Ficha nenosiri" : "Onyesha nenosiri"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-2.5 text-xs text-destructive">
+                  {error}{" "}
+                  <Link to="/login" className="font-semibold underline">
+                    Ukurasa wa viongozi
+                  </Link>
+                </div>
+              )}
+
+              <Button type="submit" disabled={loading} className="h-10 w-full bg-cyan-600 text-sm font-bold hover:bg-cyan-700">
+                {loading ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
+                Ingia
+              </Button>
+            </form>
+
+            <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+              <Link to="/students/forgot" className="font-semibold text-cyan-700 underline-offset-4 hover:underline">
+                Nimesahau nenosiri
+              </Link>
+              <Link to="/students" className="font-semibold text-muted-foreground hover:text-cyan-700">
+                MUMSO Students
+              </Link>
             </div>
 
-            {error && (
-              <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                {error}{" "}
-                <Link to="/login" className="font-semibold underline">
-                  Ukurasa wa viongozi
-                </Link>
-              </div>
-            )}
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-cyan-50 px-3 py-2.5 text-xs">
+              <span className="text-cyan-900/75">Huna akaunti bado?</span>
+              <Link to="/jisajili" className="inline-flex items-center gap-1 font-bold text-cyan-800 hover:text-cyan-950">
+                Jisajili sasa <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </section>
+        </main>
 
-            <Button type="submit" disabled={loading} className="w-full bg-cyan-600 font-bold hover:bg-cyan-700">
-              {loading ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> : <LogIn className="mr-2 h-4 w-4" />}
-              Ingia
-            </Button>
-          </form>
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <Link to="/students/forgot" className="font-semibold text-cyan-700 underline-offset-4 hover:underline">
-              Nimesahau nenosiri
-            </Link>
-            <Link to="/jisajili" className="inline-flex items-center gap-1 font-semibold text-cyan-700 underline-offset-4 hover:underline">
-              Jisajili <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <p className="mt-6 flex items-start gap-2 rounded-xl bg-cyan-50/70 p-3 text-xs leading-relaxed text-cyan-900">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            Akaunti hii ni ya mwanafunzi. Viongozi na admin wanatumia ukurasa tofauti wa kuingia.
-          </p>
-        </section>
+        <footer className="pb-1 text-center text-[10px] text-cyan-100/50">
+          © MUMSO · Muslim University of Morogoro Students Organization
+        </footer>
       </div>
     </div>
   );

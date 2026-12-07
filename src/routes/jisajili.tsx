@@ -8,7 +8,7 @@ import { RegistrationPaused } from "@/components/RegistrationPaused";
 import { rememberStudentReg } from "@/lib/student-registration";
 import { CAMPUS_RADIUS_M, useCampusGate } from "@/lib/geofence";
 import { saveStudentProfile } from "@/lib/student-auth.functions";
-import { REGISTRATION_PAUSED } from "@/lib/registration";
+import { STUDENT_REGISTRATION_PAUSED } from "@/lib/registration";
 import { supabase } from "@/integrations/supabase/client";
 import { showStatus } from "@/lib/status";
 import { Button } from "@/components/ui/button";
@@ -70,7 +70,7 @@ const schema = z
   });
 
 function StudentSignupPage() {
-  if (REGISTRATION_PAUSED) return <RegistrationPaused audience="student" />;
+  if (STUDENT_REGISTRATION_PAUSED) return <RegistrationPaused audience="student" />;
   return <StudentSignupForm />;
 }
 

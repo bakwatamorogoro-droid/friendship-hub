@@ -215,3 +215,9 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - `StudentAccountShell` ni full-screen: ina top bar yake, sidebar ya giza yenye active pill, profile card na mobile drawer. `__root.tsx` ina `isStudentAccountPath()` inayoficha `Header`, `Footer` na `MUMSO AI` kwenye `/students/dashboard`, `/students/huduma`, `/students/mikopo`, `/students/misiba`, `/students/changamoto`, `/students/account` — hivyo home page haionekani ndani ya akaunti.
 - Ukubwa wa maneno umepunguzwa: dashboard hero `text-2xl md:text-3xl`, kadi `text-base`, form hero `text-2xl md:text-3xl` ikiwa `embedded`/`account`.
 - Uthibitisho: build na `tsc --noEmit` zote 0; production test ilithibitisha simu, barua pepe na nenosiri hubadilika; akaunti ya majaribio ilifutwa.
+
+## Login ya mwanafunzi full-screen + usajili umefunguliwa (2026-12-02)
+- `/students/login` sasa ni ukurasa mzima wa rangi ya giza wenye **logo kubwa ya MUMSO katikati na watermark ya logo nyuma**, kadi nyeupe ya kuingia, na kiungo cha "Jisajili sasa". Header, footer na menyu za tovuti kuu hazionekani.
+- `__root.tsx` `STUDENT_ACCOUNT_PATHS` inajumuisha `/students/login`, `/students/forgot` na `/students/reset`, hivyo kurasa za uthibitisho wa mwanafunzi zote ni full-screen.
+- Usajili umegawanywa: `STUDENT_REGISTRATION_PAUSED = false` (wanafunzi wanaweza kujisajili) na `LEADER_REGISTRATION_PAUSED = true` (usajili wa viongozi bado umesitishwa). `REGISTRATION_PAUSED_MESSAGE` inabaki kwa viongozi.
+- `/jisajili` bado ina GPS geofence ya chuo; bila ruhusa ya location au nje ya eneo fomu haitawasilishwa. Hii ni kwa usalama wa usajili wa wanafunzi wa MUM.

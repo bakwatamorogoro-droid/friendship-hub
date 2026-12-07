@@ -145,6 +145,9 @@ const STUDENT_ACCOUNT_PATHS = [
   "/students/misiba",
   "/students/changamoto",
   "/students/account",
+  "/students/login",
+  "/students/forgot",
+  "/students/reset",
 ];
 
 function isStudentAccountPath(pathname: string) {

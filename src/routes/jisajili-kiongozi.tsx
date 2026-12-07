@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 const regToEmail = (reg: string) =>
   `${reg.toLowerCase().replace(/[^a-z0-9]/g, "-")}@leader.mumso.local`;
 import { showStatus } from "@/lib/status";
-import { REGISTRATION_PAUSED, REGISTRATION_PAUSED_MESSAGE } from "@/lib/registration";
+import { LEADER_REGISTRATION_PAUSED, REGISTRATION_PAUSED_MESSAGE } from "@/lib/registration";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,7 +76,7 @@ const schema = z.object({
 });
 
 function LeaderSignupPage() {
-  if (REGISTRATION_PAUSED) return <RegistrationPaused audience="leader" />;
+  if (LEADER_REGISTRATION_PAUSED) return <RegistrationPaused audience="leader" />;
   return <LeaderSignupForm />;
 }
 
@@ -117,7 +117,7 @@ function LeaderSignupForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (REGISTRATION_PAUSED) {
+    if (LEADER_REGISTRATION_PAUSED) {
       showStatus("error", REGISTRATION_PAUSED_MESSAGE);
       return;
     }
