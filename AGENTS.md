@@ -225,3 +225,8 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 ## Kurasa za umma full-screen (2026-12-02)
 - `/about`, `/viongozi`, `/huduma`, `/mikopo`, `/misiba`, `/matangazo`, `/ubunifu`, `/mahafa` na `/students` (pamoja na kurasa zao za ndani) sasa hazionyeshi `Header`, `Footer` wala MUMSO AI. Zina bar nyembamba ya juu yenye logo ya MUMSO na kitufe cha **Funga** kinachorudi `/`.
 - `PUBLIC_FULLSCREEN_PATHS` na `isPublicFullscreenPath()` ziko `src/routes/__root.tsx`. Fomu (`/mikopo`, `/misiba`, `/huduma/<slug>`, n.k.) zinatumia bar yao ya form-only, si bar hii.
+
+## Picha ya jengo la utawala kwenye vichwa vya kurasa (2026-12-02)
+- Vichwa vya kurasa (`digital-page-hero`, `leader-profile-hero`, na hero za fomu) sasa zinatumia picha ya **Administration Block ya MUM** badala ya gradient ya kijani. Picha ziko `public/mumso-admin-block.jpg` (desktop) na `public/mumso-admin-block-portrait.jpg` (simu, crop ya kati).
+- CSS variables: `--hero-image`, `--hero-overlay`; hero ina `min-height` na `background-size: cover`, `background-position: center 58%` (digital) / `56%` (leader). Simu hutumia picha ya portrait kupitia media query.
+- `/about` imeongezwa hero ya picha; kurasa zilizokuwa na `digital-page-hero` zote zimepata picha hiyo. Vichwa vina `text-shadow` kwa usomaji.

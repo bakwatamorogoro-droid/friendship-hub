@@ -87,6 +87,8 @@
   --input: oklch(0.93 0.015 100);
   --ring: oklch(0.4 0.13 158);
   --gradient-hero: linear-gradient(120deg, oklch(0.42 0.14 158) 0%, oklch(0.32 0.11 175) 55%, oklch(0.38 0.14 220) 100%);
+  --hero-image: url("/mumso-admin-block.jpg");
+  --hero-overlay: linear-gradient(180deg, rgba(2, 18, 30, 0.86) 0%, rgba(2, 18, 30, 0.48) 44%, rgba(2, 18, 30, 0.9) 100%);
   --gradient-accent: linear-gradient(135deg, oklch(0.78 0.16 80), oklch(0.68 0.18 55));
   --shadow-elegant: 0 18px 50px -14px oklch(0.4 0.13 158 / 0.28);
   --shadow-card: 0 4px 20px -6px oklch(0.17 0.045 155 / 0.1);
@@ -270,14 +272,32 @@
   font-weight: 500;
 }
 .digital-page-hero {
-  background: var(--gradient-hero);
-  color: var(--primary-foreground);
+  background: var(--hero-overlay), var(--hero-image);
+  background-size: cover;
+  background-position: center 58%;
+  align-items: flex-start;
+  color: #f8fafc;
   border-radius: 1.5rem;
   padding: 2.25rem;
+  min-height: clamp(240px, 30vw, 360px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-elegant);
   animation: digital-in 0.5s ease-out both;
+}
+.digital-page-hero > h1,
+.digital-page-hero > p,
+.digital-page-hero > div {
+  width: 100%;
+}
+.digital-page-hero h1,
+.digital-page-hero p,
+.leader-profile-hero h1,
+.leader-profile-hero p {
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.65);
 }
 .digital-page-hero::after {
   content: "";
@@ -686,7 +706,7 @@ html { font-size: 17px; }
 .management-main table th { white-space: nowrap; letter-spacing: 0; }
 .management-main table td { white-space: normal; overflow-wrap: anywhere; }
 .service-form-page { background: var(--service-background); --form-blue: var(--service-accent); --form-blue-soft: var(--service-soft); }
-.service-form-page .digital-page-hero { background: var(--primary); border-radius: 0; box-shadow: none; border-bottom: 4px solid var(--service-accent); }
+.service-form-page .digital-page-hero { background: var(--hero-overlay), var(--hero-image); background-size: cover; background-position: center 45%; border-radius: 0; min-height: 220px; box-shadow: none; border-bottom: 4px solid var(--service-accent); }
 .service-form-page .digital-page-hero::after { display: none; }
 .service-form-page .digital-card, .service-form-page .panel-3d { background: var(--card); border: 1px solid var(--service-border); border-top: 3px solid var(--service-accent); border-radius: 8px; box-shadow: var(--shadow-card); transform: none; }
 .service-form-page .digital-card::before { display: none; }
@@ -694,6 +714,7 @@ html { font-size: 17px; }
 .service-form-page .digital-card label { color: var(--foreground); font-weight: 600; }
 .service-form-page .student-identity { border-color: var(--service-border); background: var(--service-soft); }
 @media (max-width: 767px) {
+  :root { --hero-image: url("/mumso-admin-block-portrait.jpg"); }
   .management-layout { grid-template-columns: 72px minmax(0,1fr); }
   .management-sidebar:not(.is-collapsed) { width: 252px; position: fixed; left: 0; z-index: 45; box-shadow: var(--shadow-elegant); }
   .management-main { grid-column: 2; }
@@ -896,8 +917,10 @@ html { font-size: 17px; }
 .leader-profile-hero {
   position: relative;
   overflow: hidden;
-  background: var(--gradient-hero);
-  color: var(--primary-foreground);
+  background: var(--hero-overlay), var(--hero-image);
+  background-size: cover;
+  background-position: center 56%;
+  color: #f8fafc;
 }
 .leader-profile-hero::after {
   content: "";
