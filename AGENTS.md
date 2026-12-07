@@ -189,3 +189,11 @@ Project: `prj_zc8qZGYSamzkm9FDgczTle0ARvRE`; team: `team_Vdk2Y0gDRdZqQuxP6yvdHlM
 **Database:** migration mpya `drizzle/migrations/0007_fix_students_gps_geofence.sql` na `supabase/migrations/20261207120000_fix_campus_geofence.sql` hubadilisha `public.validate_student_location()` na trigger `check_student_location` kwa kituo/radius sahihi. **Bado haijatumika kwenye Supabase live** (hakuna DB URL/management token kwenye sandbox); server fallback inafanya kazi. Menejimenti aitishe migration hii kwenye Lovable/Supabase SQL Editor.
 
 **Uthibitisho:** server function ilijaribiwa local na production kwa akaunti ya muda ikiwa na GPS halisi `-6.8008, 37.6590`; ilirudisha `{ok:true}` na `students.latitude/longitude` zilikuwa halisi. Kituo cha zamani kinatoa mita 3002 (nje); akaunti/data za majaribio zilifutwa.
+
+## Usajili umezuiwa kwa uangalizi wa ICT MUM (2026-12-07)
+`src/lib/registration.ts` ina `REGISTRATION_PAUSED = true`. Ikibadilishwa kuwa `false`, usajili unafunguka tena. Wakati ipo `true`:
+- `/jisajili` na `/jisajili-kiongozi` zinaonyesha `RegistrationPaused` (kadi ya kisasa: "Mfumo upo kwenye uangalizi", "Timu ya ICT MUM", viungo vya kuingia kwa akaunti zilizopo).
+- Form haitengenezwi kabisa, hivyo hakuna `signUp`, GPS, wala insert.
+- `saveStudentProfile` hurudisha ujumbe wa kusitishwa; `LeaderSignupForm.submit` pia hukagua flag.
+- Maneno ya kupakia yamebadilishwa: `common.loading` na `common.loading_page` = "Subiri kidogo..." (en: "Just a moment..."), pamoja na dots tatu kwenye `PageLoadingOverlay`.
+Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibitisho wa barua pepe ikiwa ulikuwa umezima.
