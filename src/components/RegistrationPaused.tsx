@@ -33,7 +33,7 @@ export function RegistrationPaused({ audience }: { audience: Audience }) {
   const isStudent = audience === "student";
 
   return (
-    <div className="page-shell page-shell-compact section-y-sm">
+    <div className="page-shell page-shell-narrow section-y-sm">
       <section className="relative overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-6 shadow-xl shadow-primary/5 sm:p-10">
         <div
           aria-hidden
@@ -91,13 +91,13 @@ export function RegistrationPaused({ audience }: { audience: Audience }) {
             <div className="flex flex-wrap gap-2">
               {isStudent ? (
                 <Button asChild>
-                  <Link to="/students/login">
+                  <Link to="/students/login" resetScroll>
                     Ingia kama mwanafunzi <ArrowRight className="ml-1.5 h-4 w-4" />
                   </Link>
                 </Button>
               ) : (
                 <Button asChild>
-                  <Link to="/login">
+                  <Link to="/login" resetScroll>
                     Ingia kama kiongozi <ArrowRight className="ml-1.5 h-4 w-4" />
                   </Link>
                 </Button>

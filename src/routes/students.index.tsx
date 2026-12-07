@@ -78,7 +78,7 @@ function StudentsPortalPage() {
             alt="MUMSO"
             className="mx-auto h-16 w-16 rounded-2xl border border-cyan-100 bg-white object-contain p-1 shadow-lg"
           />
-          <p className="mt-4 text-sm font-medium text-muted-foreground">Inafungua akaunti…</p>
+          <p className="mt-4 text-sm font-medium text-muted-foreground">Subiri kidogo...</p>
         </div>
       </div>
     );
@@ -111,7 +111,7 @@ function StudentsPortalPage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-cyan-300 font-bold text-cyan-950 hover:bg-cyan-200">
-                <Link to="/students/login">
+                <Link to="/students/login" resetScroll>
                   <LogIn className="mr-2 h-5 w-5" /> Ingia kwenye akaunti
                 </Link>
               </Button>
@@ -121,7 +121,7 @@ function StudentsPortalPage() {
                 variant="outline"
                 className="border-cyan-200/40 bg-white/5 font-semibold text-cyan-50 hover:bg-white/10 hover:text-white"
               >
-                <Link to="/jisajili">
+                <Link to="/jisajili" resetScroll>
                   <UserPlus className="mr-2 h-5 w-5" /> Jisajili
                 </Link>
               </Button>
@@ -181,7 +181,7 @@ function StudentsPortalPage() {
             Ingia kwa namba ya usajili (REG) na nenosiri uliloweka wakati wa kujisajili.
           </p>
           <Button asChild className="mt-4 bg-cyan-600 hover:bg-cyan-700">
-            <Link to="/students/login">
+            <Link to="/students/login" resetScroll>
               Ingia MUMSO Students <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
@@ -195,7 +195,7 @@ function StudentsPortalPage() {
             Jisajili kwa taarifa zako za mwanafunzi, barua pepe na nenosiri. Ni mara moja tu.
           </p>
           <Button asChild variant="outline" className="mt-4">
-            <Link to="/jisajili">
+            <Link to="/jisajili" resetScroll>
               Jisajili sasa <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>

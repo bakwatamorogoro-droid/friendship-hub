@@ -243,7 +243,7 @@ function StudentDashboardPage() {
             className="mx-auto h-16 w-16 rounded-2xl border border-cyan-100 bg-white object-contain p-1 shadow-lg"
           />
           <p className="mt-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <LoaderCircle className="h-4 w-4 animate-spin" /> Inapakia akaunti yako…
+            <LoaderCircle className="h-4 w-4 animate-spin" /> Subiri kidogo...
           </p>
         </div>
       </div>

@@ -142,6 +142,9 @@ function RootComponent() {
   const { t } = useI18n();
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname]);
   const formOnly = isFormOnlyPath(pathname);
   const isResults = pathname === "/matokeo";
   const management = pathname.startsWith("/admin");

@@ -128,14 +128,14 @@ export function Header() {
           <div className="flex items-center gap-2 justify-end">
             {!userId && (
               <Button asChild size="sm" className="hidden font-semibold sm:inline-flex">
-                <Link to="/students/login" aria-label={t("nav.student_login")}>
+                <Link to="/students/login" resetScroll aria-label={t("nav.student_login")}>
                   <LogIn className="mr-1.5 h-4 w-4" /> {t("nav.login")}
                 </Link>
               </Button>
             )}
             {userId && (
               <Button asChild size="sm" variant="outline">
-                <Link to={isStudent ? "/students/dashboard" : "/admin"}>
+                <Link to={isStudent ? "/students/dashboard" : "/admin"} resetScroll>
                   {isStudent ? "Akaunti Yangu" : t("nav.dashboard")}
                 </Link>
               </Button>
@@ -157,7 +157,7 @@ export function Header() {
                 className="h-9 px-2.5 font-semibold"
                 title={t("nav.student_login")}
               >
-                <Link to="/students/login" aria-label={t("nav.student_login")}>
+                <Link to="/students/login" resetScroll aria-label={t("nav.student_login")}>
                   <LogIn className="mr-1 h-4 w-4" /> {t("nav.login")}
                 </Link>
               </Button>
@@ -199,6 +199,7 @@ export function Header() {
           {userId && (
             <Link
               to={isStudent ? "/students/dashboard" : "/admin"}
+              resetScroll
               onClick={() => setOpen(false)}
               className="block pt-2"
             >
