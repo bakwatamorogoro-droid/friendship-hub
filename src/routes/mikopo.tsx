@@ -23,6 +23,7 @@ import { useFormCategories } from "@/lib/use-site-settings";
 import { Countdown } from "@/components/Countdown";
 import { useServiceDeadline } from "@/lib/use-deadline";
 import { useI18n } from "@/lib/i18n";
+import { useStudentAccountRedirect } from "@/lib/use-student-account-redirect";
 
 export const Route = createFileRoute("/mikopo")({
   head: () => ({
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/mikopo")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: MikopoPage,
+  component: PublicMikopoPage,
 });
 
 const schema = z.object({
@@ -58,7 +59,7 @@ const schema = z.object({
   problem_description: z.string().trim().min(10).max(2000),
 });
 
-function MikopoPage() {
+export function MikopoPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
   const problems = useFormCategories("mikopo");
   const identity = useRegisteredStudent();
@@ -121,7 +122,7 @@ function MikopoPage() {
   const dl = useServiceDeadline("mikopo");
 
   return (
-    <div className="service-form-wrap page-shell page-shell-form form-page section-y-sm">
+    <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
       <div className="digital-page-hero">
         <h1 className="relative z-10 text-3xl font-bold md:text-4xl">{t("loan.title")}</h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("loan.lead")}</p>
@@ -198,4 +199,10 @@ function MikopoPage() {
       </form>
     </div>
   );
+}
+
+function PublicMikopoPage() {
+  const ready = useStudentAccountRedirect("/students/mikopo");
+  if (!ready) return null;
+  return <MikopoPage />;
 }

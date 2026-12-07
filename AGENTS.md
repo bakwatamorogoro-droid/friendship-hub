@@ -198,3 +198,11 @@ Project: `prj_zc8qZGYSamzkm9FDgczTle0ARvRE`; team: `team_Vdk2Y0gDRdZqQuxP6yvdHlM
 - Maneno ya kupakia yamebadilishwa: `common.loading` na `common.loading_page` = "Subiri kidogo..." (en: "Just a moment..."), pamoja na dots tatu kwenye `PageLoadingOverlay`. `students.index` ("Subiri kidogo...") na `students.dashboard` ("Subiri kidogo...") pia zimebadilishwa.
 - Kila navigation sasa hurudisha ukurasa juu (`window.scrollTo` kwenye `__root.tsx`); viungo vya akaunti vina `resetScroll`, hivyo `/students/login` na `/students/dashboard` hufunguka kama fomu ya `/mikopo` (juu).
 Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibitisho wa barua pepe ikiwa ulikuwa umezima.
+
+## Huduma zote ndani ya akaunti ya mwanafunzi (imetumika 2026-12-02)
+- `StudentAccountShell` (`src/components/student-account/StudentAccountShell.tsx`) huweka sidebar ya akaunti (Dashibodi, Huduma, Mikopo, Misiba, Changamoto) na kulinda kurasa za mwanafunzi. Bila kikao cha mwanafunzi, humrudisha `/students/login`.
+- Kurasa za huduma ndani ya akaunti: `/students/huduma`, `/students/huduma/$slug`, `/students/mikopo`, `/students/misiba`, `/students/changamoto`.
+- Kurasa za umma (`/huduma`, `/huduma/$slug`, `/mikopo`, `/misiba`, `/changamoto`) zinaendelea kufanya kazi kwa wageni, lakini mwanafunzi aliyelogin huhamishwa kwenye kurasa za akaunti (`useStudentAccountRedirect`).
+- Fomu za huduma zimewekwa `embedded` ili zitumike ndani ya shell bila `page-shell` ya nje.
+- Dashboard (`/students/dashboard`) sasa inatumia shell hiyo hiyo; viungo vya huduma vinaelekea `/students/...`.
+- Ukurasa wa umma wa huduma una `Public*Page` wrapper tofauti na component ya fomu (`MikopoPage`, `MisibaPage`, `ChangamotoPage`, `HudumaPage`, `DepartmentPage`) inayotumika ndani ya akaunti.

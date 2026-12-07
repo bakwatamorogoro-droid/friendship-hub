@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useRegisteredStudent } from "@/lib/student-registration";
 import { StudentIdentity } from "@/components/StudentIdentity";
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/huduma/$slug")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: DepartmentPage,
+  component: PublicDepartmentPage,
 });
 
 const ALLOWED = [
@@ -81,10 +81,10 @@ const schema = z.object({
   description: z.string().trim().max(3000).optional().or(z.literal("")),
 });
 
-function DepartmentPage() {
+export function DepartmentPage({ account = false }: { account?: boolean }) {
   const { t } = useI18n();
   const identity = useRegisteredStudent();
-  const { slug } = Route.useParams();
+  const { slug } = useParams({ strict: false }) as { slug: string };
   const dept = useDepartmentBySlug(slug);
   const deptCats = useDepartmentCategories(dept?.id);
   const legacyCats = useFormCategories(/mkopo|mikopo|fedha|loan/i.test(slug) ? "mikopo" : "huduma");
@@ -208,7 +208,7 @@ function DepartmentPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <p className="text-muted-foreground">{t("dept.loading")}</p>
-        <Link to="/huduma" className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
+        <Link to={account ? "/students/huduma" : "/huduma"} className="mt-4 inline-flex items-center gap-1 text-sm text-primary">
           <ArrowLeft className="h-4 w-4" /> {t("dept.all_depts")}
         </Link>
       </div>
@@ -216,9 +216,9 @@ function DepartmentPage() {
   }
 
   return (
-    <div className="service-form-wrap page-shell page-shell-form form-page section-y-sm">
+    <div className={account ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
       <Link
-        to="/huduma"
+        to={account ? "/students/huduma" : "/huduma"}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
       >
         <ArrowLeft className="h-4 w-4" /> {t("dept.all_depts")}
@@ -380,4 +380,28 @@ function DepartmentPage() {
       </form>
     </div>
   );
+}
+
+function PublicDepartmentPage() {
+  const { slug } = Route.useParams();
+  const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!alive) return;
+      if (user?.user_metadata?.registration_number) {
+        navigate({ to: "/students/huduma/$slug", params: { slug }, replace: true });
+        return;
+      }
+      setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [navigate, slug]);
+
+  if (!ready) return null;
+  return <DepartmentPage />;
 }

@@ -4,6 +4,7 @@ import { ArrowRight, Building2, Star } from "lucide-react";
 import { useDepartments } from "@/lib/use-site-settings";
 import { useMyMinistry } from "@/lib/my-ministry";
 import { useI18n } from "@/lib/i18n";
+import { useStudentAccountRedirect } from "@/lib/use-student-account-redirect";
 
 export const Route = createFileRoute("/huduma/")({
   head: () => ({
@@ -14,10 +15,10 @@ export const Route = createFileRoute("/huduma/")({
       { property: "og:description", content: "Wizara na idara za MUMSO — chagua wizara yako ili kupata huduma unayohitaji." },
     ],
   }),
-  component: HudumaPage,
+  component: PublicHudumaPage,
 });
 
-function HudumaPage() {
+export function HudumaPage({ account = false }: { account?: boolean }) {
   const { t } = useI18n();
   const departments = useDepartments();
   const mySlug = useMyMinistry();
@@ -28,7 +29,7 @@ function HudumaPage() {
     : departments;
 
   return (
-    <div className="page-shell page-shell-narrow py-12">
+    <div className={account ? "space-y-6" : "page-shell page-shell-narrow py-12"}>
       <div className="digital-page-hero">
         <h1 className="relative z-10 text-3xl font-black md:text-4xl">{t("services.title")}</h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("services.lead")}</p>
@@ -47,7 +48,7 @@ function HudumaPage() {
         {ordered.map((d) => (
           <Link
             key={d.id}
-            to="/huduma/$slug"
+            to={account ? "/students/huduma/$slug" : "/huduma/$slug"}
             params={{ slug: d.slug }}
             className={`surface surface-pad surface-hover group ${
               d.slug === mySlug ? "border-primary/50 ring-1 ring-primary/20" : ""
@@ -74,4 +75,10 @@ function HudumaPage() {
       </div>
     </div>
   );
+}
+
+function PublicHudumaPage() {
+  const ready = useStudentAccountRedirect("/students/huduma");
+  if (!ready) return null;
+  return <HudumaPage />;
 }

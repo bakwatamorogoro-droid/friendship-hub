@@ -15,6 +15,7 @@ import { FormSection } from "@/components/FormSection";
 import { Countdown } from "@/components/Countdown";
 import { useServiceDeadline } from "@/lib/use-deadline";
 import { useI18n } from "@/lib/i18n";
+import { useStudentAccountRedirect } from "@/lib/use-student-account-redirect";
 
 export const Route = createFileRoute("/misiba")({
   head: () => ({
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/misiba")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: MisibaPage,
+  component: PublicMisibaPage,
 });
 
 const schema = z.object({
@@ -55,7 +56,7 @@ const empty = {
   description: "",
 };
 
-function MisibaPage() {
+export function MisibaPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
   const identity = useRegisteredStudent();
   const [loading, setLoading] = useState(false);
@@ -103,7 +104,7 @@ function MisibaPage() {
   const dl = useServiceDeadline("misiba");
 
   return (
-    <div className="service-form-wrap page-shell page-shell-form form-page section-y-sm">
+    <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
       <div className="digital-page-hero">
         <h1 className="relative z-10 flex items-center gap-3 text-3xl font-bold md:text-4xl">
           <HeartCrack className="h-8 w-8" /> {t("death.title")}
@@ -188,4 +189,10 @@ function MisibaPage() {
       </form>
     </div>
   );
+}
+
+function PublicMisibaPage() {
+  const ready = useStudentAccountRedirect("/students/misiba");
+  if (!ready) return null;
+  return <MisibaPage />;
 }

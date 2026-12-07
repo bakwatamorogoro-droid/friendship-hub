@@ -22,6 +22,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StudentAccountShell } from "@/components/student-account/StudentAccountShell";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { rememberStudentReg } from "@/lib/student-registration";
@@ -59,28 +60,28 @@ type StudentMeta = {
 
 const SUBMIT_LINKS = [
   {
-    to: "/huduma" as const,
+    to: "/students/huduma" as const,
     label: "Huduma za Wanafunzi",
     hint: "Taaluma, fedha, afya na ushauri",
     icon: Inbox,
     tone: "bg-cyan-50 text-cyan-700",
   },
   {
-    to: "/mikopo" as const,
+    to: "/students/mikopo" as const,
     label: "Mkopo / HESLB",
     hint: "Disbursement, allocation na appeal",
     icon: Landmark,
     tone: "bg-emerald-50 text-emerald-700",
   },
   {
-    to: "/misiba" as const,
+    to: "/students/misiba" as const,
     label: "Taarifa ya Msiba",
     hint: "Toa taarifa na pokea pole",
     icon: HeartHandshake,
     tone: "bg-rose-50 text-rose-700",
   },
   {
-    to: "/changamoto" as const,
+    to: "/students/changamoto" as const,
     label: "Changamoto",
     hint: "Wasilisha changamoto yako",
     icon: MessageSquare,
@@ -255,7 +256,8 @@ function StudentDashboardPage() {
   const firstName = student.full_name.split(/\s+/).filter(Boolean)[0] ?? "Mwanafunzi";
 
   return (
-    <div className="page-shell py-8 md:py-12">
+    <StudentAccountShell active="dashboard">
+      <div className="space-y-6">
       <section className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)] p-6 text-cyan-50 shadow-[0_30px_80px_-30px_rgba(8,47,73,0.55)] md:p-9">
         <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-sky-300/20 blur-3xl" />
@@ -522,6 +524,7 @@ function StudentDashboardPage() {
           Kuhusu MUMSO
         </Link>
       </p>
-    </div>
+      </div>
+    </StudentAccountShell>
   );
 }

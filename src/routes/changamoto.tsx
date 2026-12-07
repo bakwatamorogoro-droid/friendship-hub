@@ -22,6 +22,7 @@ import { useFormCategories } from "@/lib/use-site-settings";
 import { Countdown } from "@/components/Countdown";
 import { useServiceDeadline } from "@/lib/use-deadline";
 import { useI18n } from "@/lib/i18n";
+import { useStudentAccountRedirect } from "@/lib/use-student-account-redirect";
 
 export const Route = createFileRoute("/changamoto")({
   head: () => ({
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/changamoto")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: ChangamotoPage,
+  component: PublicChangamotoPage,
 });
 
 type Dept = { id: string; name: string };
@@ -53,7 +54,7 @@ const schema = z.object({
   description: z.string().trim().min(10).max(2000),
 });
 
-function ChangamotoPage() {
+export function ChangamotoPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useI18n();
   const types = useFormCategories("huduma");
   const [loading, setLoading] = useState(false);
@@ -118,7 +119,7 @@ function ChangamotoPage() {
   const dl = useServiceDeadline("changamoto");
 
   return (
-    <div className="service-form-wrap page-shell page-shell-form form-page section-y-sm">
+    <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
       <div className="digital-page-hero">
         <h1 className="relative z-10 text-3xl font-bold md:text-4xl">{t("chal.title")}</h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("chal.lead")}</p>
@@ -199,4 +200,10 @@ function ChangamotoPage() {
       </form>
     </div>
   );
+}
+
+function PublicChangamotoPage() {
+  const ready = useStudentAccountRedirect("/students/changamoto");
+  if (!ready) return null;
+  return <ChangamotoPage />;
 }
