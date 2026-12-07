@@ -230,3 +230,9 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Vichwa vya kurasa (`digital-page-hero`, `leader-profile-hero`, na hero za fomu) sasa zinatumia picha ya **Administration Block ya MUM** badala ya gradient ya kijani. Picha ziko `public/mumso-admin-block.jpg` (desktop) na `public/mumso-admin-block-portrait.jpg` (simu, crop ya kati).
 - CSS variables: `--hero-image`, `--hero-overlay`; hero ina `min-height` na `background-size: cover`, `background-position: center 58%` (digital) / `56%` (leader). Simu hutumia picha ya portrait kupitia media query.
 - `/about` imeongezwa hero ya picha; kurasa zilizokuwa na `digital-page-hero` zote zimepata picha hiyo. Vichwa vina `text-shadow` kwa usomaji.
+
+## Picha ya jengo kama background ya mfumo (2026-12-02)
+- `app-photo-shell` (darasa kwenye root wrapper kwa kurasa zisizo za admin) ina background ya picha ya Administration Block iliyotiwa blur kidogo, pamoja na overlay nyepesi. Picha kali inabaki kwenye hero.
+- Assets: `public/mumso-admin-block-bg.jpg` na `public/mumso-admin-block-portrait-bg.jpg` (blurred system background); `public/mumso-admin-block.jpg` na `...-portrait.jpg` (sharp hero).
+- Hero `min-height` imeongezwa (`clamp(300px, 38vw, 460px)` kwa digital, `clamp(300px, 36vw, 430px)` kwa leader) na `background-size: 118% auto` ili jengo lionekane karibu. Scrim ya chini inasaidia maandishi.
+- `service-form-page` sasa ina background-color ya uwazi kidogo (82%) ili picha ya mfumo ionekane chini ya fomu.

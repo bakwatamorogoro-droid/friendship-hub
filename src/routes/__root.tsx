@@ -193,7 +193,9 @@ function RootComponent() {
         <ThemeInjector />
         <VisitorTracker />
         <div
-          className={`flex min-h-screen flex-col bg-background ${formOnly ? "service-form-page" : ""}`}
+          className={`flex min-h-screen flex-col ${
+            management ? "bg-background" : "app-photo-shell"
+          } ${formOnly ? "service-form-page" : ""}`}
         >
           <RouteLoadingBar />
           <SplashScreen />

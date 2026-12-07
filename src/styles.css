@@ -88,7 +88,9 @@
   --ring: oklch(0.4 0.13 158);
   --gradient-hero: linear-gradient(120deg, oklch(0.42 0.14 158) 0%, oklch(0.32 0.11 175) 55%, oklch(0.38 0.14 220) 100%);
   --hero-image: url("/mumso-admin-block.jpg");
-  --hero-overlay: linear-gradient(180deg, rgba(2, 18, 30, 0.86) 0%, rgba(2, 18, 30, 0.48) 44%, rgba(2, 18, 30, 0.9) 100%);
+  --system-photo-image: url("/mumso-admin-block-bg.jpg");
+  --hero-overlay: linear-gradient(180deg, rgba(2, 18, 30, 0.76) 0%, rgba(2, 18, 30, 0.34) 44%, rgba(2, 18, 30, 0.86) 100%);
+  --system-photo-overlay: linear-gradient(180deg, rgba(247, 250, 248, 0.46) 0%, rgba(247, 250, 248, 0.68) 48%, rgba(247, 250, 248, 0.84) 100%);
   --gradient-accent: linear-gradient(135deg, oklch(0.78 0.16 80), oklch(0.68 0.18 55));
   --shadow-elegant: 0 18px 50px -14px oklch(0.4 0.13 158 / 0.28);
   --shadow-card: 0 4px 20px -6px oklch(0.17 0.045 155 / 0.1);
@@ -271,15 +273,26 @@
   color: oklch(0.35 0.12 245);
   font-weight: 500;
 }
+.app-photo-shell {
+  background-color: var(--background);
+  background-image: var(--system-photo-overlay), var(--system-photo-image);
+  background-size: cover;
+  background-position: center 30%;
+  background-attachment: fixed;
+}
+@media (max-width: 767px) {
+  .app-photo-shell { background-attachment: scroll; background-position: center 18%; }
+}
+
 .digital-page-hero {
   background: var(--hero-overlay), var(--hero-image);
-  background-size: cover;
-  background-position: center 58%;
+  background-size: 118% auto;
+  background-position: center 55%;
   align-items: flex-start;
   color: #f8fafc;
   border-radius: 1.5rem;
   padding: 2.25rem;
-  min-height: clamp(240px, 30vw, 360px);
+  min-height: clamp(300px, 38vw, 460px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -303,6 +316,7 @@
   content: "";
   position: absolute; inset: 0;
   background:
+    linear-gradient(180deg, rgba(2, 18, 30, 0) 0%, rgba(2, 18, 30, 0.12) 40%, rgba(2, 18, 30, 0.78) 100%),
     radial-gradient(circle at 20% 20%, oklch(0.62 0.18 245 / 0.35), transparent 40%),
     radial-gradient(circle at 80% 80%, oklch(0.75 0.15 75 / 0.25), transparent 40%);
   pointer-events: none;
@@ -705,16 +719,22 @@ html { font-size: 17px; }
 .management-main .panel-3d { box-shadow: var(--lift-1); background: var(--card); border-radius: var(--radius-xl); }
 .management-main table th { white-space: nowrap; letter-spacing: 0; }
 .management-main table td { white-space: normal; overflow-wrap: anywhere; }
-.service-form-page { background: var(--service-background); --form-blue: var(--service-accent); --form-blue-soft: var(--service-soft); }
-.service-form-page .digital-page-hero { background: var(--hero-overlay), var(--hero-image); background-size: cover; background-position: center 45%; border-radius: 0; min-height: 220px; box-shadow: none; border-bottom: 4px solid var(--service-accent); }
-.service-form-page .digital-page-hero::after { display: none; }
+.service-form-page { background-color: color-mix(in oklab, var(--service-background) 82%, transparent); --form-blue: var(--service-accent); --form-blue-soft: var(--service-soft); }
+.service-form-page .digital-page-hero { background: var(--hero-overlay), var(--hero-image); background-size: 118% auto; background-position: center 42%; border-radius: 0; min-height: clamp(250px, 28vw, 330px); box-shadow: none; border-bottom: 4px solid var(--service-accent); }
+.service-form-page .digital-page-hero::after {
+  display: block;
+  background: linear-gradient(180deg, rgba(2, 18, 30, 0) 0%, rgba(2, 18, 30, 0.14) 38%, rgba(2, 18, 30, 0.84) 100%);
+}
 .service-form-page .digital-card, .service-form-page .panel-3d { background: var(--card); border: 1px solid var(--service-border); border-top: 3px solid var(--service-accent); border-radius: 8px; box-shadow: var(--shadow-card); transform: none; }
 .service-form-page .digital-card::before { display: none; }
 .service-form-page .digital-card input, .service-form-page .digital-card textarea, .service-form-page .digital-card [role="combobox"] { background: var(--card) !important; border-color: var(--service-border) !important; }
 .service-form-page .digital-card label { color: var(--foreground); font-weight: 600; }
 .service-form-page .student-identity { border-color: var(--service-border); background: var(--service-soft); }
 @media (max-width: 767px) {
-  :root { --hero-image: url("/mumso-admin-block-portrait.jpg"); }
+  :root {
+    --hero-image: url("/mumso-admin-block-portrait.jpg");
+    --system-photo-image: url("/mumso-admin-block-portrait-bg.jpg");
+  }
   .management-layout { grid-template-columns: 72px minmax(0,1fr); }
   .management-sidebar:not(.is-collapsed) { width: 252px; position: fixed; left: 0; z-index: 45; box-shadow: var(--shadow-elegant); }
   .management-main { grid-column: 2; }
@@ -918,8 +938,9 @@ html { font-size: 17px; }
   position: relative;
   overflow: hidden;
   background: var(--hero-overlay), var(--hero-image);
-  background-size: cover;
-  background-position: center 56%;
+  background-size: 118% auto;
+  background-position: center 52%;
+  min-height: clamp(300px, 36vw, 430px);
   color: #f8fafc;
 }
 .leader-profile-hero::after {
@@ -928,6 +949,7 @@ html { font-size: 17px; }
   inset: 0;
   pointer-events: none;
   background:
+    linear-gradient(180deg, rgba(2, 18, 30, 0) 0%, rgba(2, 18, 30, 0.1) 38%, rgba(2, 18, 30, 0.72) 100%),
     radial-gradient(circle at 15% 15%, oklch(1 0 0 / 0.14), transparent 42%),
     radial-gradient(circle at 85% 85%, oklch(0.78 0.16 80 / 0.22), transparent 42%);
 }
