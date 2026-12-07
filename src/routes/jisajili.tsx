@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { GraduationCap, KeyRound, MapPin, Send, ShieldCheck } from "lucide-react";
 import { FormSection } from "@/components/FormSection";
 import { rememberStudentReg } from "@/lib/student-registration";
 import { CAMPUS_RADIUS_M, useCampusGate } from "@/lib/geofence";
+import { saveStudentProfile } from "@/lib/student-auth.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { showStatus } from "@/lib/status";
 import { Button } from "@/components/ui/button";
@@ -70,7 +72,9 @@ function StudentSignupPage() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [signupError, setSignupError] = useState("");
-  const gate = useCampusGate();
+  const [profileWarning, setProfileWarning] = useState("");
+  const { gate, retry } = useCampusGate();
+  const saveProfile = useServerFn(saveStudentProfile);
   const [form, setForm] = useState({
     full_name: "",
     phone: "",
@@ -87,6 +91,7 @@ function StudentSignupPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSignupError("");
+    setProfileWarning("");
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       showStatus("error", parsed.error.issues[0]?.message ?? t("form.fill_all"));
@@ -96,6 +101,7 @@ function StudentSignupPage() {
       showStatus("error", t("form.verify_first"));
       return;
     }
+    const { lat, lng, accuracy } = gate;
     setLoading(true);
     const {
       email,
@@ -117,6 +123,9 @@ function StudentSignupPage() {
           registration_number,
           year_of_study,
           course,
+          latitude: lat,
+          longitude: lng,
+          gps_accuracy: accuracy,
           role: "student",
         },
       },
@@ -144,21 +153,25 @@ function StudentSignupPage() {
       return;
     }
 
-    const { error: insertError } = await (supabase.from("students") as any).insert({
-      full_name,
-      phone,
-      registration_number,
-      year_of_study,
-      course,
-      latitude: gate.lat,
-      longitude: gate.lng,
+    const profile = await saveProfile({
+      data: {
+        full_name,
+        phone,
+        registration_number,
+        year_of_study,
+        course,
+        latitude: lat,
+        longitude: lng,
+        accuracy,
+      },
     });
     setLoading(false);
 
-    if (insertError && insertError.code !== "23505") {
+    if (!profile.ok) {
+      setProfileWarning(profile.error);
       showStatus(
         "error",
-        `Akaunti imefunguliwa lakini taarifa za mwanafunzi hazijahifadhiwa: ${insertError.message}`,
+        `Akaunti imefunguliwa lakini taarifa za mwanafunzi hazijahifadhiwa: ${profile.error}`,
       );
     }
 
@@ -195,6 +208,12 @@ function StudentSignupPage() {
             Sasa unaweza kuingia MUMSO Students kufuatilia maombi yako, kupokea majibu na
             barua kutoka kwa viongozi.
           </p>
+          {profileWarning && (
+            <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              Taarifa za usajili hazijahifadhiwa kikamilifu: {profileWarning}. Wasiliana na
+              msimamizi wa mfumo.
+            </p>
+          )}
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Button asChild>
               <Link to="/students/dashboard">Nenda kwenye akaunti yangu</Link>
@@ -220,9 +239,11 @@ function StudentSignupPage() {
             <>
               <h2 className="mt-3 text-xl font-bold">{t("common.not_found")}</h2>
               <p className="mt-2 text-muted-foreground">
-                {gate.distance.toLocaleString()} m / {CAMPUS_RADIUS_M} m
+                Uko mita {gate.distance.toLocaleString()} kutoka kituo cha chuo
+                (kinachokubalika: {CAMPUS_RADIUS_M.toLocaleString()} m).
+                {gate.accuracy > 0 && ` Usahihi wa GPS: ±${gate.accuracy.toLocaleString()} m.`}
               </p>
-              <Button className="mt-5" onClick={() => window.location.reload()}>
+              <Button className="mt-5" onClick={retry}>
                 {t("common.try_again")}
               </Button>
             </>
@@ -231,7 +252,7 @@ function StudentSignupPage() {
             <>
               <h2 className="mt-3 text-xl font-bold">{t("common.not_found")}</h2>
               <p className="mt-2 text-muted-foreground">{t("form.verify_first_hint")}</p>
-              <Button className="mt-5" onClick={() => window.location.reload()}>
+              <Button className="mt-5" onClick={retry}>
                 {t("common.try_again")}
               </Button>
             </>
@@ -241,7 +262,8 @@ function StudentSignupPage() {
         <form onSubmit={submit} className="digital-card">
           <FormSection step={1} title={t("form.step_identity")} hint={t("form.step_identity_hint")}>
             <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-primary">
-              <MapPin className="h-4 w-4" /> {gate.distance} m
+              <MapPin className="h-4 w-4" /> {gate.distance.toLocaleString()} m
+              {gate.accuracy > 0 && ` · ±${gate.accuracy.toLocaleString()} m`}
             </div>
             <div className="form-grid">
               <div className="space-y-2 digital-field">

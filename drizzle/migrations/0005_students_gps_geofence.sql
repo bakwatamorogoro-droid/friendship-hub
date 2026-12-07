@@ -8,9 +8,9 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  campus_lat constant double precision := -6.8278;
-  campus_lng constant double precision := 37.6591;
-  radius_m constant double precision := 800;
+  campus_lat constant double precision := -6.8008;
+  campus_lng constant double precision := 37.6590;
+  radius_m constant double precision := 1500;
   dist double precision;
 BEGIN
   IF NEW.latitude IS NULL OR NEW.longitude IS NULL THEN

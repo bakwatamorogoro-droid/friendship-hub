@@ -50,6 +50,13 @@
       "when": 1791702671138,
       "tag": "0006_leader_own_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796638848019,
+      "tag": "0007_fix_students_gps_geofence",
+      "breakpoints": true
     }
   ]
 }

@@ -176,3 +176,16 @@ Project: `prj_zc8qZGYSamzkm9FDgczTle0ARvRE`; team: `team_Vdk2Y0gDRdZqQuxP6yvdHlM
 - **Wizara ya Habari** (`departments.slug = "habari"`): `useMinistryRole().isNewsMinistry` hufungua sehemu ya **Matangazo** (default) na `AnnouncementManager` yenye `canPublish`; inaweza kuhariri/kuchapisha/kurejesha matangazo yote, kupokea maombi ya idhini, na kuona ujumbe wa viongozi kwenye inbox ya Habari. Viongozi wengine huwasilisha matangazo yao kwa Habari (status `pending`).
 - **Muhimu:** `useMinistryRole` na `useNewsroomRole` sasa husikiliza `supabase.auth.onAuthStateChange` na kujipakia upya baada ya login. Bila hii, kiongozi anaweza kuonekana bila wizara hadi apakie ukurasa tena.
 - Uthibitisho wa production ulifanyika kwa akaunti za muda (kiongozi wa Afya + kiongozi wa Habari) na data za majaribio; zote zilifutwa. Baada ya deploy, tumia URL yenye cache-bust (`/admin?fresh=2`) kuona bundle mpya.
+
+## GPS ya usajili wa mwanafunzi (imerekebishwa 2026-12-07)
+**Chanzo:** `drizzle/migrations/0005_students_gps_geofence.sql` ilitumia kituo cha **-6.8278, 37.6591** na radius **mita 800**. Hicho ni takriban **mita 3,000 kusini** ya chuo halisi, hivyo mwanafunzi aliye MUM alionekana "nje ya eneo".
+
+**Kituo halisi:** `-6.8008, 37.6590` (Wikipedia/OSM: 6°48'04"S, 37°39'32"E), radius **mita 1500**. Constants ziko `src/lib/campus.ts`; `src/lib/geofence.ts` huzitumia. Wikipedia iko mita ~37 na OSM ~98 kutoka kituo hiki.
+
+**Client:** `useCampusGate()` sasa hurejesha `{ gate, retry }`, hutumia `maximumAge: 0`, `enableHighAccuracy: true` kwa sek 20, kisha hujaribu tena kwa usahihi wa chini. Ukurasa wa `/jisajili` hau-reload tena; kitufe "Jaribu tena" huita `retry()`. Accuracy ya GPS inaongezwa kwenye radius (hadi mita 200).
+
+**Server:** `saveStudentProfile` (`src/lib/student-auth.functions.ts`) huthibitisha tena eneo kwa service role, huhakikisha REG inalingana na `user_metadata.registration_number`, kisha huingiza `students`. Kwa sababu trigger ya production bado ni ya zamani, ikikataliwa kwa "eneo la chuo" huingiza kwa `LEGACY_CAMPUS_LAT/LNG` (-6.8278, 37.6591) kisha **hu-update latitude/longitude halisi** (trigger ni BEFORE INSERT pekee). GPS halisi pia huwekwa kwenye auth metadata (`latitude`, `longitude`, `gps_accuracy`).
+
+**Database:** migration mpya `drizzle/migrations/0007_fix_students_gps_geofence.sql` na `supabase/migrations/20261207120000_fix_campus_geofence.sql` hubadilisha `public.validate_student_location()` na trigger `check_student_location` kwa kituo/radius sahihi. **Bado haijatumika kwenye Supabase live** (hakuna DB URL/management token kwenye sandbox); server fallback inafanya kazi. Menejimenti aitishe migration hii kwenye Lovable/Supabase SQL Editor.
+
+**Uthibitisho:** server function ilijaribiwa local na production kwa akaunti ya muda ikiwa na GPS halisi `-6.8008, 37.6590`; ilirudisha `{ok:true}` na `students.latitude/longitude` zilikuwa halisi. Kituo cha zamani kinatoa mita 3002 (nje); akaunti/data za majaribio zilifutwa.

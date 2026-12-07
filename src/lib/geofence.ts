@@ -1,30 +1,18 @@
 import { useEffect, useState } from "react";
+import { CAMPUS_LAT, CAMPUS_LNG, distanceMeters, isInsideCampus } from "./campus";
 
-// Eneo la chuo (MUM, Morogoro) — makadirio; radius mita 800.
-export const CAMPUS_LAT = -6.8278;
-export const CAMPUS_LNG = 37.6591;
-export const CAMPUS_RADIUS_M = 800;
-
-export function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number) {
-  const R = 6371000;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLng = toRad(lng2 - lng1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
+export { CAMPUS_LAT, CAMPUS_LNG, CAMPUS_RADIUS_M, distanceMeters } from "./campus";
 
 export type CampusGate =
   | { status: "checking" }
-  | { status: "inside"; lat: number; lng: number; distance: number }
-  | { status: "outside"; distance: number }
+  | { status: "inside"; lat: number; lng: number; distance: number; accuracy: number }
+  | { status: "outside"; distance: number; accuracy: number }
   | { status: "denied" }
   | { status: "unsupported" };
 
-export function useCampusGate() {
+export function useCampusGate(): { gate: CampusGate; retry: () => void } {
   const [gate, setGate] = useState<CampusGate>({ status: "checking" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!("geolocation" in navigator)) {
@@ -32,26 +20,48 @@ export function useCampusGate() {
       return;
     }
     let cancelled = false;
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        if (cancelled) return;
-        const { latitude, longitude } = pos.coords;
-        const distance = Math.round(distanceMeters(latitude, longitude, CAMPUS_LAT, CAMPUS_LNG));
-        setGate(
-          distance <= CAMPUS_RADIUS_M
-            ? { status: "inside", lat: latitude, lng: longitude, distance }
-            : { status: "outside", distance },
-        );
-      },
-      () => {
-        if (!cancelled) setGate({ status: "denied" });
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
-    );
+
+    const read = (highAccuracy: boolean) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (cancelled) return;
+          const { latitude, longitude, accuracy: rawAccuracy } = pos.coords;
+          const accuracy = Math.max(0, Math.round(rawAccuracy || 0));
+          const distance = Math.round(distanceMeters(latitude, longitude, CAMPUS_LAT, CAMPUS_LNG));
+          setGate(
+            isInsideCampus(latitude, longitude, accuracy)
+              ? { status: "inside", lat: latitude, lng: longitude, distance, accuracy }
+              : { status: "outside", distance, accuracy },
+          );
+        },
+        (err) => {
+          if (cancelled) return;
+          // Mara ya kwanza tunatafuta GPS sahihi; ikishindikana kwa muda,
+          // jaribu tena kwa usahihi wa chini kabla ya kumwambia mtumiaji.
+          if (highAccuracy && (err.code === err.TIMEOUT || err.code === err.POSITION_UNAVAILABLE)) {
+            read(false);
+            return;
+          }
+          setGate({ status: "denied" });
+        },
+        {
+          enableHighAccuracy: highAccuracy,
+          timeout: highAccuracy ? 20000 : 15000,
+          maximumAge: 0,
+        },
+      );
+    };
+
+    read(true);
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  return gate;
+  const retry = () => {
+    setGate({ status: "checking" });
+    setAttempt((n) => n + 1);
+  };
+
+  return { gate, retry };
 }
