@@ -248,7 +248,7 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Empty state ya `/viongozi` ina panel nyeupe ndogo ili maandishi yasomeke juu ya picha.
 
 ## Background ya login ya wanafunzi (2026-12-02)
-- `.student-login-photo` (`src/styles.css`) inatumia picha ya jengo (`--hero-image`) chini ya gradient ya giza `rgba(2,24,38,.88→.64→.9)`; `background-attachment: fixed` kwenye desktop, `scroll` kwenye simu.
+- `.student-login-photo` (`src/styles.css`) inatumia `public/mumso-admin-block-login.jpg` (picha ya jengo iliyotolewa na mtumiaji, black bars zimekatwa) chini ya gradient ya giza `rgba(2,24,38,.86→.6→.88)`; `background-attachment: fixed` kwenye desktop, `scroll` kwenye simu.
 - `src/routes/students.login.tsx` inatumia class hiyo badala ya gradient ya kijani/cyan ya awali.
 
 ## Kikomo cha upload cha Vercel na njia ya inline (2026-12-07)
