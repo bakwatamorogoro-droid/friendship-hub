@@ -195,5 +195,6 @@ Project: `prj_zc8qZGYSamzkm9FDgczTle0ARvRE`; team: `team_Vdk2Y0gDRdZqQuxP6yvdHlM
 - `/jisajili` na `/jisajili-kiongozi` zinaonyesha `RegistrationPaused` (kadi ya kisasa: "Mfumo upo kwenye uangalizi", "Timu ya ICT MUM", viungo vya kuingia kwa akaunti zilizopo).
 - Form haitengenezwi kabisa, hivyo hakuna `signUp`, GPS, wala insert.
 - `saveStudentProfile` hurudisha ujumbe wa kusitishwa; `LeaderSignupForm.submit` pia hukagua flag.
-- Maneno ya kupakia yamebadilishwa: `common.loading` na `common.loading_page` = "Subiri kidogo..." (en: "Just a moment..."), pamoja na dots tatu kwenye `PageLoadingOverlay`.
+- Maneno ya kupakia yamebadilishwa: `common.loading` na `common.loading_page` = "Subiri kidogo..." (en: "Just a moment..."), pamoja na dots tatu kwenye `PageLoadingOverlay`. `students.index` ("Subiri kidogo...") na `students.dashboard` ("Subiri kidogo...") pia zimebadilishwa.
+- Kila navigation sasa hurudisha ukurasa juu (`window.scrollTo` kwenye `__root.tsx`); viungo vya akaunti vina `resetScroll`, hivyo `/students/login` na `/students/dashboard` hufunguka kama fomu ya `/mikopo` (juu).
 Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibitisho wa barua pepe ikiwa ulikuwa umezima.
