@@ -236,3 +236,8 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Assets: `public/mumso-admin-block-bg.jpg` na `public/mumso-admin-block-portrait-bg.jpg` (blurred system background); `public/mumso-admin-block.jpg` na `...-portrait.jpg` (sharp hero).
 - Hero `min-height` imeongezwa (`clamp(300px, 38vw, 460px)` kwa digital, `clamp(300px, 36vw, 430px)` kwa leader) na `background-size: 118% auto` ili jengo lionekane karibu. Scrim ya chini inasaidia maandishi.
 - `service-form-page` sasa ina background-color ya uwazi kidogo (82%) ili picha ya mfumo ionekane chini ya fomu.
+
+## Typography ya kisasa (2026-12-02)
+- Font kuu: **Plus Jakarta Sans** (fallback Inter, system-ui), inapakiwa kupitia Google Fonts kwenye `__root.tsx` `links`.
+- Weights: body 400, buttons/navigation 500, semiBold 600, main headings 700. `h1`–`h4` zina `letter-spacing: -0.02em`; `.section-title` 700.
+- `@theme inline` ina `--font-sans`; `body` inatumia `var(--font-sans)` pamoja na `-webkit-font-smoothing: antialiased`.
