@@ -231,13 +231,13 @@ function StudentSignupPage() {
           <MapPin className="mx-auto h-12 w-12 text-primary" />
           {gate.status === "checking" && (
             <>
-              <h2 className="mt-3 text-xl font-bold">{t("common.loading")}</h2>
-              <p className="mt-2 text-muted-foreground">{t("form.verify_first_hint")}</p>
+              <h2 className="mt-3 text-xl font-bold">{t("geofence.checking_title")}</h2>
+              <p className="mt-2 text-muted-foreground">{t("geofence.checking_hint")}</p>
             </>
           )}
           {gate.status === "outside" && (
             <>
-              <h2 className="mt-3 text-xl font-bold">{t("common.not_found")}</h2>
+              <h2 className="mt-3 text-xl font-bold">{t("geofence.outside_title")}</h2>
               <p className="mt-2 text-muted-foreground">
                 Uko mita {gate.distance.toLocaleString()} kutoka kituo cha chuo
                 (kinachokubalika: {CAMPUS_RADIUS_M.toLocaleString()} m).
@@ -250,8 +250,8 @@ function StudentSignupPage() {
           )}
           {(gate.status === "denied" || gate.status === "unsupported") && (
             <>
-              <h2 className="mt-3 text-xl font-bold">{t("common.not_found")}</h2>
-              <p className="mt-2 text-muted-foreground">{t("form.verify_first_hint")}</p>
+              <h2 className="mt-3 text-xl font-bold">{t("geofence.denied_title")}</h2>
+              <p className="mt-2 text-muted-foreground">{t("geofence.denied_hint")}</p>
               <Button className="mt-5" onClick={retry}>
                 {t("common.try_again")}
               </Button>

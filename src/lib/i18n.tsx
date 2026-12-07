@@ -276,6 +276,17 @@ const dict: Record<string, { sw: string; en: string }> = {
     sw: "Andika REG namba yako hapo juu — taarifa zako zitatoka moja kwa moja.",
     en: "Enter your registration number above — your details will be filled in automatically.",
   },
+  "geofence.checking_title": { sw: "Tunatafuta eneo lako", en: "Finding your location" },
+  "geofence.checking_hint": {
+    sw: "Washa GPS na ruhusu browser kutumia eneo lako. Tunasubiri ishara ya GPS...",
+    en: "Turn on GPS and allow the browser to use your location. Waiting for a GPS signal...",
+  },
+  "geofence.outside_title": { sw: "Uko nje ya eneo la chuo", en: "You are outside the campus" },
+  "geofence.denied_title": { sw: "Eneo halijapatikana", en: "Location not available" },
+  "geofence.denied_hint": {
+    sw: "Ruhusu ufikiaji wa eneo (Location) kwenye browser, washa GPS, kisha bonyeza Jaribu tena.",
+    en: "Allow location access in your browser, turn on GPS, then tap Try again.",
+  },
   "form.fill_all": { sw: "Tafadhali jaza taarifa zote.", en: "Please fill in all the fields." },
   "form.file_too_big": {
     sw: "Faili ni kubwa mno (kikomo MB 5).",
