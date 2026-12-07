@@ -221,3 +221,7 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - `__root.tsx` `STUDENT_ACCOUNT_PATHS` inajumuisha `/students/login`, `/students/forgot` na `/students/reset`, hivyo kurasa za uthibitisho wa mwanafunzi zote ni full-screen.
 - Usajili umegawanywa: `STUDENT_REGISTRATION_PAUSED = false` (wanafunzi wanaweza kujisajili) na `LEADER_REGISTRATION_PAUSED = true` (usajili wa viongozi bado umesitishwa). `REGISTRATION_PAUSED_MESSAGE` inabaki kwa viongozi.
 - `/jisajili` bado ina GPS geofence ya chuo; bila ruhusa ya location au nje ya eneo fomu haitawasilishwa. Hii ni kwa usalama wa usajili wa wanafunzi wa MUM.
+
+## Kurasa za umma full-screen (2026-12-02)
+- `/about`, `/viongozi`, `/huduma`, `/mikopo`, `/misiba`, `/matangazo`, `/ubunifu`, `/mahafa` na `/students` (pamoja na kurasa zao za ndani) sasa hazionyeshi `Header`, `Footer` wala MUMSO AI. Zina bar nyembamba ya juu yenye logo ya MUMSO na kitufe cha **Funga** kinachorudi `/`.
+- `PUBLIC_FULLSCREEN_PATHS` na `isPublicFullscreenPath()` ziko `src/routes/__root.tsx`. Fomu (`/mikopo`, `/misiba`, `/huduma/<slug>`, n.k.) zinatumia bar yao ya form-only, si bar hii.

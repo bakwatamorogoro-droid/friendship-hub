@@ -10,7 +10,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogIn } from "lucide-react";
+import { LogIn, X } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { VisitorTracker } from "@/components/DailyVisitors";
@@ -156,6 +156,24 @@ function isStudentAccountPath(pathname: string) {
   );
 }
 
+const PUBLIC_FULLSCREEN_PATHS = [
+  "/about",
+  "/viongozi",
+  "/huduma",
+  "/mikopo",
+  "/misiba",
+  "/matangazo",
+  "/ubunifu",
+  "/mahafa",
+  "/students",
+];
+
+function isPublicFullscreenPath(pathname: string) {
+  return PUBLIC_FULLSCREEN_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 function RootComponent() {
   const { t } = useI18n();
   const { queryClient } = Route.useRouteContext();
@@ -167,6 +185,7 @@ function RootComponent() {
   const isResults = pathname === "/matokeo";
   const management = pathname.startsWith("/admin");
   const account = isStudentAccountPath(pathname);
+  const publicFullscreen = isPublicFullscreenPath(pathname) && !formOnly;
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -180,7 +199,26 @@ function RootComponent() {
           <SplashScreen />
           <PageLoadingOverlay />
           <MaintenanceGate />
-          {management || account ? null : formOnly ? (
+          {management || account ? null : publicFullscreen ? (
+            <div className="sticky top-0 z-50 border-b border-white/10 bg-[#031b2b]/95 text-cyan-50 backdrop-blur-xl">
+              <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-3 px-4">
+                <Link to="/" className="inline-flex items-center gap-2">
+                  <img
+                    src="/mumso-logo.jpg"
+                    alt="MUMSO"
+                    className="h-7 w-7 rounded-lg border border-white/20 bg-white object-contain p-0.5"
+                  />
+                  <span className="text-xs font-black uppercase tracking-[0.18em]">MUMSO</span>
+                </Link>
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-bold text-cyan-50 ring-1 ring-white/15 transition hover:bg-white/15"
+                >
+                  <X className="h-3.5 w-3.5" /> {t("common.close")}
+                </Link>
+              </div>
+            </div>
+          ) : formOnly ? (
             <div className="border-b border-border bg-background/85 py-3 backdrop-blur-xl">
               <div className="page-shell page-shell-narrow flex items-center justify-between">
                 <Link
@@ -214,8 +252,8 @@ function RootComponent() {
           <main className="flex-1">
             <RouteFade />
           </main>
-          {!formOnly && !management && !account && <Footer />}
-          {!formOnly && !management && !account && <AiWidgetGate />}
+          {!formOnly && !management && !account && !publicFullscreen && <Footer />}
+          {!formOnly && !management && !account && !publicFullscreen && <AiWidgetGate />}
           <Toaster />
           <StatusHost />
         </div>
