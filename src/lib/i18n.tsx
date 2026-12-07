@@ -24,8 +24,8 @@ const dict: Record<string, { sw: string; en: string }> = {
   "nav.innovation": { sw: "Ubunifu na Ajira", en: "Innovation & Jobs" },
 
   // ===== Maneno ya jumla / Common =====
-  "common.loading": { sw: "Inapakia...", en: "Loading..." },
-  "common.loading_page": { sw: "Inapakia ukurasa...", en: "Loading page..." },
+  "common.loading": { sw: "Subiri kidogo...", en: "Just a moment..." },
+  "common.loading_page": { sw: "Subiri kidogo...", en: "Just a moment..." },
   "common.back": { sw: "Rudi", en: "Back" },
   "common.back_services": { sw: "Rudi kwa Huduma", en: "Back to Services" },
   "common.search": { sw: "Tafuta", en: "Search" },

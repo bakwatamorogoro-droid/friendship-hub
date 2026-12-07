@@ -282,6 +282,11 @@ function PageLoadingOverlay() {
         <p className="mt-4 text-sm font-medium tracking-wide text-muted-foreground">
           {t("common.loading_page")}
         </p>
+        <div className="mt-3 flex items-center gap-1.5" aria-hidden>
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary/70 [animation-delay:150ms]" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary/40 [animation-delay:300ms]" />
+        </div>
       </div>
     </div>
   );

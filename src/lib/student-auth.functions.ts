@@ -9,6 +9,7 @@ import {
   distanceMeters,
   isInsideCampus,
 } from "@/lib/campus";
+import { REGISTRATION_PAUSED, REGISTRATION_PAUSED_MESSAGE } from "@/lib/registration";
 
 type StudentLoginResult =
   | {
@@ -97,6 +98,7 @@ export const saveStudentProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => profileSchema.parse(d))
   .handler(async ({ data, context }): Promise<SaveStudentProfileResult> => {
+    if (REGISTRATION_PAUSED) return { ok: false, error: REGISTRATION_PAUSED_MESSAGE };
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: authUser, error: userError } = await supabaseAdmin.auth.admin.getUserById(

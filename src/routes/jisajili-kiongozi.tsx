@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { BadgeCheck, Send, ShieldCheck, UserPlus } from "lucide-react";
 import { FormSection } from "@/components/FormSection";
+import { RegistrationPaused } from "@/components/RegistrationPaused";
 import { supabase } from "@/integrations/supabase/client";
 const regToEmail = (reg: string) =>
   `${reg.toLowerCase().replace(/[^a-z0-9]/g, "-")}@leader.mumso.local`;
 import { showStatus } from "@/lib/status";
+import { REGISTRATION_PAUSED, REGISTRATION_PAUSED_MESSAGE } from "@/lib/registration";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,6 +76,11 @@ const schema = z.object({
 });
 
 function LeaderSignupPage() {
+  if (REGISTRATION_PAUSED) return <RegistrationPaused audience="leader" />;
+  return <LeaderSignupForm />;
+}
+
+function LeaderSignupForm() {
   const { t } = useI18n();
   const [depts, setDepts] = useState<Array<{ id: string; name: string }>>([]);
   const [deptId, setDeptId] = useState("");
@@ -110,6 +117,10 @@ function LeaderSignupPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (REGISTRATION_PAUSED) {
+      showStatus("error", REGISTRATION_PAUSED_MESSAGE);
+      return;
+    }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       showStatus("error", t("form.fill_all"));

@@ -4,9 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { GraduationCap, KeyRound, MapPin, Send, ShieldCheck } from "lucide-react";
 import { FormSection } from "@/components/FormSection";
+import { RegistrationPaused } from "@/components/RegistrationPaused";
 import { rememberStudentReg } from "@/lib/student-registration";
 import { CAMPUS_RADIUS_M, useCampusGate } from "@/lib/geofence";
 import { saveStudentProfile } from "@/lib/student-auth.functions";
+import { REGISTRATION_PAUSED } from "@/lib/registration";
 import { supabase } from "@/integrations/supabase/client";
 import { showStatus } from "@/lib/status";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,11 @@ const schema = z
   });
 
 function StudentSignupPage() {
+  if (REGISTRATION_PAUSED) return <RegistrationPaused audience="student" />;
+  return <StudentSignupForm />;
+}
+
+function StudentSignupForm() {
   const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
