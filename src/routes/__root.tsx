@@ -138,6 +138,21 @@ function isFormOnlyPath(pathname: string) {
   return /^\/huduma\/[^/]+$/.test(pathname);
 }
 
+const STUDENT_ACCOUNT_PATHS = [
+  "/students/dashboard",
+  "/students/huduma",
+  "/students/mikopo",
+  "/students/misiba",
+  "/students/changamoto",
+  "/students/account",
+];
+
+function isStudentAccountPath(pathname: string) {
+  return STUDENT_ACCOUNT_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+}
+
 function RootComponent() {
   const { t } = useI18n();
   const { queryClient } = Route.useRouteContext();
@@ -148,6 +163,7 @@ function RootComponent() {
   const formOnly = isFormOnlyPath(pathname);
   const isResults = pathname === "/matokeo";
   const management = pathname.startsWith("/admin");
+  const account = isStudentAccountPath(pathname);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -161,7 +177,7 @@ function RootComponent() {
           <SplashScreen />
           <PageLoadingOverlay />
           <MaintenanceGate />
-          {management ? null : formOnly ? (
+          {management || account ? null : formOnly ? (
             <div className="border-b border-border bg-background/85 py-3 backdrop-blur-xl">
               <div className="page-shell page-shell-narrow flex items-center justify-between">
                 <Link
@@ -195,8 +211,8 @@ function RootComponent() {
           <main className="flex-1">
             <RouteFade />
           </main>
-          {!formOnly && !management && <Footer />}
-          {!formOnly && !management && <AiWidgetGate />}
+          {!formOnly && !management && !account && <Footer />}
+          {!formOnly && !management && !account && <AiWidgetGate />}
           <Toaster />
           <StatusHost />
         </div>

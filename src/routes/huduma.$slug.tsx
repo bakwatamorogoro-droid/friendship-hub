@@ -224,13 +224,13 @@ export function DepartmentPage({ account = false }: { account?: boolean }) {
         <ArrowLeft className="h-4 w-4" /> {t("dept.all_depts")}
       </Link>
 
-      <div className="digital-page-hero">
+      <div className={account ? "digital-page-hero !px-5 !py-5" : "digital-page-hero"}>
         <div className="relative z-10 flex items-start gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
             <Building2 className="h-7 w-7" />
           </span>
           <div>
-            <h1 className="text-3xl font-bold md:text-4xl">{dept.name}</h1>
+            <h1 className={account ? "text-2xl font-bold md:text-3xl" : "text-3xl font-bold md:text-4xl"}>{dept.name}</h1>
             {dept.description && (
               <p className="mt-2 text-primary-foreground/85">{dept.description}</p>
             )}

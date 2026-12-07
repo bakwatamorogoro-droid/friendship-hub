@@ -257,17 +257,17 @@ function StudentDashboardPage() {
 
   return (
     <StudentAccountShell active="dashboard">
-      <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)] p-6 text-cyan-50 shadow-[0_30px_80px_-30px_rgba(8,47,73,0.55)] md:p-9">
+      <div className="space-y-5">
+      <section className="relative overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)] p-5 text-cyan-50 shadow-[0_24px_55px_-35px_rgba(8,47,73,0.6)] md:p-6">
         <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-sky-300/20 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-cyan-300/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-100 ring-1 ring-cyan-200/30">
+            <span className="inline-flex items-center gap-2 rounded-full bg-cyan-300/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-100 ring-1 ring-cyan-200/30">
               <GraduationCap className="h-3.5 w-3.5" /> MUMSO Students
             </span>
-            <h1 className="mt-4 text-3xl font-black md:text-4xl">Habari, {firstName}</h1>
-            <p className="mt-2 text-sm text-cyan-50/85">
+            <h1 className="mt-3 text-2xl font-black md:text-3xl">Habari, {firstName}</h1>
+            <p className="mt-1.5 text-xs text-cyan-50/85">
               Namba ya usajili: <span className="font-mono font-semibold">{student.registration_number}</span>
             </p>
           </div>
@@ -277,7 +277,7 @@ function StudentDashboardPage() {
               variant="outline"
               className="border-cyan-200/40 bg-white/5 text-cyan-50 hover:bg-white/10 hover:text-white"
             >
-              <Link to="/students/reset">
+              <Link to="/students/account">
                 <ShieldCheck className="mr-2 h-4 w-4" /> Badilisha nenosiri
               </Link>
             </Button>
@@ -292,7 +292,7 @@ function StudentDashboardPage() {
           </div>
         </div>
 
-        <div className="relative mt-7 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="relative mt-5 grid grid-cols-2 gap-2.5 md:grid-cols-4">
           {[
             { label: "Maombi yote", value: stats.total, icon: Inbox },
             { label: "Yanapitiwa", value: stats.active, icon: Clock },
@@ -301,10 +301,10 @@ function StudentDashboardPage() {
           ].map((stat) => {
             const Icon = stat.icon;
             return (
-              <div key={stat.label} className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl">
+              <div key={stat.label} className="rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-xl">
                 <Icon className="h-4 w-4 text-cyan-200" />
-                <p className="mt-2 text-2xl font-black">{stat.value}</p>
-                <p className="text-xs text-cyan-50/75">{stat.label}</p>
+                <p className="mt-1.5 text-xl font-black">{stat.value}</p>
+                <p className="text-[11px] text-cyan-50/75">{stat.label}</p>
               </div>
             );
           })}
@@ -317,9 +317,9 @@ function StudentDashboardPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
-        <aside className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-[0_18px_50px_-42px_rgba(8,145,178,0.5)]">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+        <aside className="rounded-2xl border border-cyan-100 bg-white p-4 shadow-[0_18px_50px_-42px_rgba(8,145,178,0.5)]">
+          <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
             <UserRound className="h-5 w-5 text-cyan-700" /> Taarifa zangu
           </h2>
           <dl className="mt-4 space-y-3 text-sm">
@@ -344,8 +344,8 @@ function StudentDashboardPage() {
           </div>
         </aside>
 
-        <section className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-[0_18px_50px_-42px_rgba(8,145,178,0.5)]">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
+        <section className="rounded-2xl border border-cyan-100 bg-white p-4 shadow-[0_18px_50px_-42px_rgba(8,145,178,0.5)]">
+          <h2 className="flex items-center gap-2 text-base font-bold text-foreground">
             <BookOpenCheck className="h-5 w-5 text-cyan-700" /> Tuma ombi jipya
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -377,10 +377,10 @@ function StudentDashboardPage() {
         </section>
       </div>
 
-      <section className="mt-7">
+      <section className="mt-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-xl font-black text-foreground">
+            <h2 className="flex items-center gap-2 text-lg font-black text-foreground">
               <FileText className="h-5 w-5 text-cyan-700" /> Maombi yangu
               <span className="rounded-full bg-cyan-100 px-2.5 py-0.5 text-xs font-bold text-cyan-800">
                 {items.length}
@@ -428,7 +428,7 @@ function StudentDashboardPage() {
         {filtered.length === 0 ? (
           <div className="mt-5 rounded-2xl border border-dashed border-cyan-200 bg-cyan-50/40 p-10 text-center">
             <Inbox className="mx-auto h-10 w-10 text-cyan-500" />
-            <h3 className="mt-3 text-lg font-bold text-foreground">
+            <h3 className="mt-2 text-base font-bold text-foreground">
               {items.length === 0 ? "Hakuna maombi bado" : "Hakuna ombi linalolingana"}
             </h3>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -444,7 +444,7 @@ function StudentDashboardPage() {
               return (
                 <article
                   key={`${item.kind}-${item.id}`}
-                  className="rounded-2xl border border-cyan-100 bg-white p-5 shadow-[0_18px_50px_-45px_rgba(8,145,178,0.45)]"
+                  className="rounded-2xl border border-cyan-100 bg-white p-4 shadow-[0_18px_50px_-45px_rgba(8,145,178,0.45)]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -517,7 +517,7 @@ function StudentDashboardPage() {
         )}
       </section>
 
-      <p className="mt-8 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+      <p className="mt-5 flex flex-wrap items-center justify-center gap-2 text-center text-xs text-muted-foreground">
         <Mail className="h-4 w-4 text-cyan-600" />
         Msaada? Wasiliana na MUMSO kupitia ukurasa wa mawasiliano.
         <Link to="/about" className="font-semibold text-cyan-700 underline-offset-4 hover:underline">

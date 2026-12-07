@@ -46,6 +46,10 @@ function StudentLoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    document.title = "Ingia — MUMSO Students";
+  }, []);
+
+  useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       const user = data.session?.user;
       if (user?.user_metadata?.registration_number) {

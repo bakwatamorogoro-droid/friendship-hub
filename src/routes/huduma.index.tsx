@@ -30,8 +30,8 @@ export function HudumaPage({ account = false }: { account?: boolean }) {
 
   return (
     <div className={account ? "space-y-6" : "page-shell page-shell-narrow py-12"}>
-      <div className="digital-page-hero">
-        <h1 className="relative z-10 text-3xl font-black md:text-4xl">{t("services.title")}</h1>
+      <div className={account ? "digital-page-hero !px-5 !py-5" : "digital-page-hero"}>
+        <h1 className={`relative z-10 font-black ${account ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl"}`}>{t("services.title")}</h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("services.lead")}</p>
       </div>
 

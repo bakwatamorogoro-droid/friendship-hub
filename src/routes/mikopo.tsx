@@ -123,8 +123,8 @@ export function MikopoPage({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
-      <div className="digital-page-hero">
-        <h1 className="relative z-10 text-3xl font-bold md:text-4xl">{t("loan.title")}</h1>
+      <div className={embedded ? "digital-page-hero !px-5 !py-5" : "digital-page-hero"}>
+        <h1 className="relative z-10 text-2xl font-bold md:text-3xl">{t("loan.title")}</h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("loan.lead")}</p>
       </div>
 

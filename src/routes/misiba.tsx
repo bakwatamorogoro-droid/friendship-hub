@@ -105,8 +105,8 @@ export function MisibaPage({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
-      <div className="digital-page-hero">
-        <h1 className="relative z-10 flex items-center gap-3 text-3xl font-bold md:text-4xl">
+      <div className={embedded ? "digital-page-hero !px-5 !py-5" : "digital-page-hero"}>
+        <h1 className="relative z-10 flex items-center gap-3 text-2xl font-bold md:text-3xl">
           <HeartCrack className="h-8 w-8" /> {t("death.title")}
         </h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("death.lead")}</p>

@@ -28,6 +28,7 @@ import { Route as HudumaIndexRouteImport } from './routes/huduma.index'
 import { Route as HudumaSlugRouteImport } from './routes/huduma.$slug'
 import { Route as MatangazoIdRouteImport } from './routes/matangazo.$id'
 import { Route as StudentsIndexRouteImport } from './routes/students.index'
+import { Route as StudentsAccountRouteImport } from './routes/students.account'
 import { Route as StudentsChangamotoRouteImport } from './routes/students.changamoto'
 import { Route as StudentsDashboardRouteImport } from './routes/students.dashboard'
 import { Route as StudentsForgotRouteImport } from './routes/students.forgot'
@@ -135,6 +136,11 @@ const StudentsIndexRoute = StudentsIndexRouteImport.update({
   path: '/students/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudentsAccountRoute = StudentsAccountRouteImport.update({
+  id: '/students/account',
+  path: '/students/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudentsChangamotoRoute = StudentsChangamotoRouteImport.update({
   id: '/students/changamoto',
   path: '/students/changamoto',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/ubunifu': typeof UbunifuRoute
   '/huduma/$slug': typeof HudumaSlugRoute
   '/matangazo/$id': typeof MatangazoIdRoute
+  '/students/account': typeof StudentsAccountRoute
   '/students/changamoto': typeof StudentsChangamotoRoute
   '/students/dashboard': typeof StudentsDashboardRoute
   '/students/forgot': typeof StudentsForgotRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/ubunifu': typeof UbunifuRoute
   '/huduma/$slug': typeof HudumaSlugRoute
   '/matangazo/$id': typeof MatangazoIdRoute
+  '/students/account': typeof StudentsAccountRoute
   '/students/changamoto': typeof StudentsChangamotoRoute
   '/students/dashboard': typeof StudentsDashboardRoute
   '/students/forgot': typeof StudentsForgotRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/ubunifu': typeof UbunifuRoute
   '/huduma/$slug': typeof HudumaSlugRoute
   '/matangazo/$id': typeof MatangazoIdRoute
+  '/students/account': typeof StudentsAccountRoute
   '/students/changamoto': typeof StudentsChangamotoRoute
   '/students/dashboard': typeof StudentsDashboardRoute
   '/students/forgot': typeof StudentsForgotRoute
@@ -308,6 +317,7 @@ export interface FileRouteTypes {
     | '/ubunifu'
     | '/huduma/$slug'
     | '/matangazo/$id'
+    | '/students/account'
     | '/students/changamoto'
     | '/students/dashboard'
     | '/students/forgot'
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
     | '/ubunifu'
     | '/huduma/$slug'
     | '/matangazo/$id'
+    | '/students/account'
     | '/students/changamoto'
     | '/students/dashboard'
     | '/students/forgot'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/ubunifu'
     | '/huduma/$slug'
     | '/matangazo/$id'
+    | '/students/account'
     | '/students/changamoto'
     | '/students/dashboard'
     | '/students/forgot'
@@ -404,6 +416,7 @@ export interface RootRouteChildren {
   PublicRoute: typeof PublicRoute
   UbunifuRoute: typeof UbunifuRoute
   HudumaSlugRoute: typeof HudumaSlugRoute
+  StudentsAccountRoute: typeof StudentsAccountRoute
   StudentsChangamotoRoute: typeof StudentsChangamotoRoute
   StudentsDashboardRoute: typeof StudentsDashboardRoute
   StudentsForgotRoute: typeof StudentsForgotRoute
@@ -554,6 +567,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/students/account': {
+      id: '/students/account'
+      path: '/students/account'
+      fullPath: '/students/account'
+      preLoaderRoute: typeof StudentsAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/students/changamoto': {
       id: '/students/changamoto'
       path: '/students/changamoto'
@@ -663,6 +683,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRoute,
   UbunifuRoute: UbunifuRoute,
   HudumaSlugRoute: HudumaSlugRoute,
+  StudentsAccountRoute: StudentsAccountRoute,
   StudentsChangamotoRoute: StudentsChangamotoRoute,
   StudentsDashboardRoute: StudentsDashboardRoute,
   StudentsForgotRoute: StudentsForgotRoute,

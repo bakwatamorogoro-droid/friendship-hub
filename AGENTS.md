@@ -206,3 +206,12 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Fomu za huduma zimewekwa `embedded` ili zitumike ndani ya shell bila `page-shell` ya nje.
 - Dashboard (`/students/dashboard`) sasa inatumia shell hiyo hiyo; viungo vya huduma vinaelekea `/students/...`.
 - Ukurasa wa umma wa huduma una `Public*Page` wrapper tofauti na component ya fomu (`MikopoPage`, `MisibaPage`, `ChangamotoPage`, `HudumaPage`, `DepartmentPage`) inayotumika ndani ya akaunti.
+
+## Akaunti ya mwanafunzi: mipangilio, side menu ya kisasa na full-screen (2026-12-02)
+- Ukurasa mpya `/students/account` (`src/routes/students.account.tsx`) hubadilisha **namba ya simu, barua pepe na nenosiri** ndani ya akaunti. Dashboard "Badilisha nenosiri" sasa inaelekea hapa.
+- Server functions ziko `src/lib/student-account.functions.ts`: `updateStudentContact` na `changeStudentPassword`. Zote zinatumia `requireSupabaseAuth`; mabadiliko ya barua pepe na nenosiri yanahitaji nenosiri la sasa.
+- Barua pepe hubadilishwa kwa `supabaseAdmin.auth.admin.updateUserById({ email, email_confirm: true })`; namba ya simu husasishwa kwenye `auth.user_metadata.phone` na kwenye jedwali `students.phone`.
+- **Muhimu:** `supabaseAdmin.from("students").update(...).eq("registration_number", reg)` ilirudisha `error: null` lakini ilibadilisha mistari 0 (RLS), hivyo UI ilionyesha mafanikio bila kubadilisha simu. Sasa `saveStudentPhone()` hufanya `PATCH /rest/v1/students?...` moja kwa moja kwa service key, `Prefer: return=representation`, na hukagua safu zilizorejeshwa. Usirudi kwenye `.from("students").update()` kwa mabadiliko ya mwanafunzi.
+- `StudentAccountShell` ni full-screen: ina top bar yake, sidebar ya giza yenye active pill, profile card na mobile drawer. `__root.tsx` ina `isStudentAccountPath()` inayoficha `Header`, `Footer` na `MUMSO AI` kwenye `/students/dashboard`, `/students/huduma`, `/students/mikopo`, `/students/misiba`, `/students/changamoto`, `/students/account` — hivyo home page haionekani ndani ya akaunti.
+- Ukubwa wa maneno umepunguzwa: dashboard hero `text-2xl md:text-3xl`, kadi `text-base`, form hero `text-2xl md:text-3xl` ikiwa `embedded`/`account`.
+- Uthibitisho: build na `tsc --noEmit` zote 0; production test ilithibitisha simu, barua pepe na nenosiri hubadilika; akaunti ya majaribio ilifutwa.
