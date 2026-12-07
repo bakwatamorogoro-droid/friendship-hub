@@ -9,7 +9,10 @@ export type AccountServicePath =
   | "/students/changamoto";
 
 /** Huhamisha mwanafunzi aliyelogin kwenye huduma ya ndani ya akaunti yake. */
-export function useStudentAccountRedirect(to: AccountServicePath) {
+export function useStudentAccountRedirect(
+  to: AccountServicePath,
+  { requireStudent = false }: { requireStudent?: boolean } = {},
+) {
   const navigate = useNavigate();
   const [checked, setChecked] = useState(false);
 
@@ -21,12 +24,16 @@ export function useStudentAccountRedirect(to: AccountServicePath) {
         navigate({ to, replace: true });
         return;
       }
+      if (requireStudent) {
+        navigate({ to: "/students/login", replace: true });
+        return;
+      }
       setChecked(true);
     });
     return () => {
       alive = false;
     };
-  }, [navigate, to]);
+  }, [navigate, requireStudent, to]);
 
   return checked;
 }

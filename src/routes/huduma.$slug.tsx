@@ -385,7 +385,6 @@ export function DepartmentPage({ account = false }: { account?: boolean }) {
 function PublicDepartmentPage() {
   const { slug } = Route.useParams();
   const navigate = useNavigate();
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -395,13 +394,12 @@ function PublicDepartmentPage() {
         navigate({ to: "/students/huduma/$slug", params: { slug }, replace: true });
         return;
       }
-      setReady(true);
+      navigate({ to: "/students/login", replace: true });
     });
     return () => {
       alive = false;
     };
   }, [navigate, slug]);
 
-  if (!ready) return null;
-  return <DepartmentPage />;
+  return null;
 }

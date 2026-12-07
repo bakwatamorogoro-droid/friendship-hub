@@ -203,7 +203,6 @@ export function ChangamotoPage({ embedded = false }: { embedded?: boolean }) {
 }
 
 function PublicChangamotoPage() {
-  const ready = useStudentAccountRedirect("/students/changamoto");
-  if (!ready) return null;
-  return <ChangamotoPage />;
+  useStudentAccountRedirect("/students/changamoto", { requireStudent: true });
+  return null;
 }

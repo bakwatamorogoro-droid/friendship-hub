@@ -202,7 +202,6 @@ export function MikopoPage({ embedded = false }: { embedded?: boolean }) {
 }
 
 function PublicMikopoPage() {
-  const ready = useStudentAccountRedirect("/students/mikopo");
-  if (!ready) return null;
-  return <MikopoPage />;
+  useStudentAccountRedirect("/students/mikopo", { requireStudent: true });
+  return null;
 }

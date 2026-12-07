@@ -192,7 +192,6 @@ export function MisibaPage({ embedded = false }: { embedded?: boolean }) {
 }
 
 function PublicMisibaPage() {
-  const ready = useStudentAccountRedirect("/students/misiba");
-  if (!ready) return null;
-  return <MisibaPage />;
+  useStudentAccountRedirect("/students/misiba", { requireStudent: true });
+  return null;
 }
