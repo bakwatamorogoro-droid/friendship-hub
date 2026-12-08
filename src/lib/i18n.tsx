@@ -852,6 +852,15 @@ const dict: Record<string, { sw: string; en: string }> = {
   "site.rights": { sw: "Haki zote zimehifadhiwa.", en: "All rights reserved." },
   "site.designed_by": { sw: "Imeundwa na", en: "Designed & Developed by" },
   "site.system": { sw: "Mfumo", en: "System" },
+  "site.tagline": {
+    sw: "Kuwezesha Wanafunzi • Kuhamasisha Mabadiliko",
+    en: "Empowering Students • Inspiring Change",
+  },
+  "site.org_short": { sw: "Shirikisho la Wanafunzi", en: "Students Organization" },
+  "site.open_hours": {
+    sw: "Wazi: Jumatatu–Ijumaa (8:00 AM – 5:00 PM)",
+    en: "Open: Mon–Fri (8:00 AM – 5:00 PM)",
+  },
 
   // ===== Matengenezo / Maintenance =====
   "maint.notice": { sw: "MUMSO • Taarifa ya Mfumo", en: "MUMSO • System Notice" },
@@ -882,6 +891,13 @@ const dict: Record<string, { sw: string; en: string }> = {
   // ===== Wageni / Visitors =====
   "visitors.title": { sw: "Wageni wa Mfumo", en: "Platform Visitors" },
   "visitors.today": { sw: "Wageni leo", en: "Visitors today" },
+  "visitors.week_label": { sw: "Wageni wiki hii", en: "Visitors this week" },
+  "visitors.month_label": { sw: "Wageni mwezi huu", en: "Visitors this month" },
+  "visitors.year_label": { sw: "Wageni mwaka huu", en: "Visitors this year" },
+  "visitors.filter_today": { sw: "Leo", en: "Today" },
+  "visitors.filter_week": { sw: "Wiki Hii", en: "This Week" },
+  "visitors.filter_month": { sw: "Mwezi Huu", en: "This Month" },
+  "visitors.filter_year": { sw: "Mwaka Huu", en: "This Year" },
   "visitors.eat": { sw: "Saa za Afrika Mashariki", en: "East Africa Time" },
   "visitors.unavailable": {
     sw: "Takwimu hazipatikani kwa sasa",

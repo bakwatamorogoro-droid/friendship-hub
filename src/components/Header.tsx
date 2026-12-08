@@ -110,27 +110,24 @@ export function Header() {
               <GraduationCap className="h-5 w-5" /> MUMSO
             </span>
           </Link>
-          <nav className="flex flex-wrap items-center justify-center gap-1">
-            {nav.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                className="nav-link"
-                activeProps={{ className: "nav-link nav-link-active" }}
-                activeOptions={{ exact: exactNav.has(n.to) }}
-              >
-                {t(n.key)}
-              </Link>
+          <nav className="nav-stack">
+            {[nav.slice(0, 6), nav.slice(6)].map((row, i) => (
+              <div className="nav-row" key={i}>
+                {row.map((n) => (
+                  <Link
+                    key={n.to}
+                    to={n.to}
+                    className="nav-link"
+                    activeProps={{ className: "nav-link nav-link-active" }}
+                    activeOptions={{ exact: exactNav.has(n.to) }}
+                  >
+                    {t(n.key)}
+                  </Link>
+                ))}
+              </div>
             ))}
           </nav>
           <div className="flex items-center gap-2 justify-end">
-            {!userId && (
-              <Button asChild size="sm" className="hidden font-semibold sm:inline-flex">
-                <Link to="/students/login" resetScroll aria-label={t("nav.student_login")}>
-                  <LogIn className="mr-1.5 h-4 w-4" /> {t("nav.login")}
-                </Link>
-              </Button>
-            )}
             {userId && (
               <Button asChild size="sm" variant="outline">
                 <Link to={isStudent ? "/students/dashboard" : "/admin"} resetScroll>
@@ -147,19 +144,6 @@ export function Header() {
         <div className="lg:hidden flex items-center justify-between pt-2">
           <Link to="/" className="font-bold text-primary text-base">MUMSO</Link>
           <div className="flex items-center gap-2">
-            {!userId && (
-              <Button
-                asChild
-                size="sm"
-                variant="outline"
-                className="h-9 px-2.5 font-semibold"
-                title={t("nav.student_login")}
-              >
-                <Link to="/students/login" resetScroll aria-label={t("nav.student_login")}>
-                  <LogIn className="mr-1 h-4 w-4" /> {t("nav.login")}
-                </Link>
-              </Button>
-            )}
             <LangToggle />
             <button className="rounded-lg p-2 transition hover:bg-secondary" onClick={() => setOpen(!open)} aria-label={t("nav.menu")} aria-expanded={open}>
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

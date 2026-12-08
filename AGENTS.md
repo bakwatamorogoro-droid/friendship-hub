@@ -282,3 +282,9 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 ## Neno la Rais na Viungo Muhimu (2026-12-07)
 - `PresidentBanner` sasa ni kadi ya kijani yenye mpaka wa dhahabu, picha rasmi yenye badge ya "Picha Rasmi", logo halisi ya MUMSO juu kulia, picha ya jengo la chuo kwa mbali, nukuu yenye alama za quotation, kitufe cha "Soma Ujumbe Kamili" kwenda `/viongozi`, na metadata ya mwaka wa masomo.
 - `LinksSection` sasa ni sehemu ya kijani yenye "Mifumo ya Haraka", kadi za kioo zenye logo za taasisi, category pills, na kitufe cha dhahabu cha kufungua kiungo. Category hutambuliwa kwa jina/URL (`linkCategory`).
+
+## Menyu, takwimu na footer (2026-12-07)
+- Menyu ya juu imepangwa safu mbili (6 + 4) kama mockup; kitufe cha "Ingia" kimeondolewa kwenye baa ya juu (bado kipo kwenye drawer ya simu).
+- Takwimu za wageni zina muundo wa dashibodi: namba kubwa, filters (Leo/Wiki/Mwezi/Mwaka), jumla, chart ya siku 7 na mstari. Namba zinapanda kwa animation.
+- `api/visitor-stats.js` ni Vercel function inayotumia `SUPABASE_SERVICE_ROLE_KEY` kupata jumla za wiki/mwezi/mwaka; frontend inarudi kwenye RPC ya siku 7 ikiwa API haipatikani.
+- Footer ina picha ya jengo la MUM kwa background, logo, tagline, viungo, huduma, mawasiliano na saa za kazi.

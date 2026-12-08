@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users, Activity } from "lucide-react";
+import { Users, Activity, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 
@@ -23,15 +23,32 @@ export function VisitorTracker() {
   return null;
 }
 
+const shortDay = (day: string, locale: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
+  const index = new Date(`${day}T12:00:00Z`).getUTCDay();
+  const sw = ["Jpl", "Jtt", "Jnn", "Jtn", "Alh", "Ijm", "Jms"];
+  const en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  return (locale === "sw" ? sw : en)[index];
+};
+
+type VisitorRow = { day: string; visitors: number };
+type Totals = { today: number; week: number; month: number; year: number };
+type RangeKey = keyof Totals;
+
 function AnimatedNumber({ value }: { value: number }) {
-  const [shown, setShown] = useState(value);
+  const [shown, setShown] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(value); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(value);
+      return;
+    }
     let frame = 0;
     const start = performance.now();
+    const from = 0;
     const animate = (now: number) => {
-      const progress = Math.min((now - start) / 850, 1);
-      setShown(Math.round(value * (1 - Math.pow(1 - progress, 3))));
+      const progress = Math.min((now - start) / 950, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setShown(Math.round(from + (value - from) * eased));
       if (progress < 1) frame = requestAnimationFrame(animate);
     };
     frame = requestAnimationFrame(animate);
@@ -42,37 +59,160 @@ function AnimatedNumber({ value }: { value: number }) {
 
 export function DailyVisitors() {
   const { t, locale } = useI18n();
-  const [rows, setRows] = useState<{ day: string; visitors: number }[] | null>(null);
+  const [rows, setRows] = useState<VisitorRow[] | null>(null);
+  const [totals, setTotals] = useState<Totals | null>(null);
+  const [growth, setGrowth] = useState<number | null>(null);
   const [error, setError] = useState(false);
+  const [range, setRange] = useState<RangeKey>("today");
+
   useEffect(() => {
     let active = true;
     const load = async () => {
       try {
+        const response = await fetch("/api/visitor-stats", { cache: "no-store" });
+        if (response.ok) {
+          const data = await response.json();
+          if (active && Array.isArray(data?.days) && data?.totals) {
+            setRows(data.days);
+            setTotals(data.totals);
+            setGrowth(typeof data.growth === "number" ? data.growth : null);
+            setError(false);
+            return;
+          }
+        }
+      } catch { /* Fall back to the public seven-day RPC below. */ }
+
+      try {
         const { data, error: failure } = await supabase.rpc("daily_visitor_stats");
         if (!active) return;
         setError(Boolean(failure));
-        if (!failure) setRows(data ?? []);
-      } catch { if (active) setError(true); }
+        if (!failure && data) {
+          const list = data.map((row) => ({ day: row.day, visitors: Number(row.visitors) }));
+          const today = list.at(-1)?.visitors ?? 0;
+          const week = list.reduce((sum, row) => sum + row.visitors, 0);
+          setRows(list);
+          setTotals({ today, week, month: week, year: week });
+          setGrowth(null);
+        }
+      } catch {
+        if (active) setError(true);
+      }
     };
     void load();
-    window.addEventListener("mumso:visit-recorded", load);
-    const timer = window.setInterval(load, 60000);
-    return () => { active = false; window.clearInterval(timer); window.removeEventListener("mumso:visit-recorded", load); };
+    const onVisit = () => void load();
+    window.addEventListener("mumso:visit-recorded", onVisit);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 30000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("mumso:visit-recorded", onVisit);
+    };
   }, []);
-  const today = rows?.at(-1);
-  const max = Math.max(1, ...(rows ?? []).map((r) => Number(r.visitors)));
+
+  const max = Math.max(1, ...(rows ?? []).map((row) => row.visitors));
+  const count = rows?.length ?? 7;
+  const points = (rows ?? [])
+    .map((row, i) => `${((i + 0.5) / count) * 100},${100 - (row.visitors / max) * 88}`)
+    .join(" ");
+  const activeValue = totals?.[range] ?? 0;
+  const labels: Record<RangeKey, string> = {
+    today: t("visitors.today"),
+    week: t("visitors.week_label"),
+    month: t("visitors.month_label"),
+    year: t("visitors.year_label"),
+  };
+  const filters: { key: RangeKey; label: string }[] = [
+    { key: "today", label: t("visitors.filter_today") },
+    { key: "week", label: t("visitors.filter_week") },
+    { key: "month", label: t("visitors.filter_month") },
+    { key: "year", label: t("visitors.filter_year") },
+  ];
+
   return (
-    <section aria-label={t("visitors.aria")} className="border-y border-cyan-100/70 bg-white/60 section-y-sm">
-      <div className="page-shell grid gap-8 md:grid-cols-[1fr_1.3fr] md:items-center">
-        <div>
-          <div className="flex items-center gap-2 text-cyan-700"><Users className="h-5 w-5" /><h2 className="text-lg font-bold">{t("visitors.title")}</h2></div>
-          <div className="mt-4 flex items-end gap-4"><p data-testid="daily-visitors" className="min-w-20 text-5xl font-bold text-foreground">{error ? "—" : today ? <AnimatedNumber value={Number(today.visitors)} /> : "…"}</p><p className="pb-1 text-sm text-muted-foreground">{t("visitors.today")}<br /><span className="text-xs">{t("visitors.eat")}</span></p></div>
-          <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground"><Activity className="h-3.5 w-3.5 text-cyan-600" />{error ? t("visitors.unavailable") : t("visitors.one_per_day")}</p>
-        </div>
-        <div>
-          <h3 className="mb-4 text-sm font-semibold text-foreground">{t("visitors.last7")}</h3>
-          <div className="grid h-36 grid-cols-7 items-end gap-2 sm:gap-4">
-            {(rows ?? []).map((row) => <div key={row.day} className="flex h-full min-w-0 flex-col items-center justify-end gap-2"><span className="text-xs font-semibold tabular-nums text-foreground">{row.visitors}</span><div className="flex h-24 w-full items-end overflow-hidden rounded-t-md bg-cyan-50"><svg viewBox="0 0 10 100" preserveAspectRatio="none" className="visitor-bar h-full w-full text-cyan-600" aria-hidden="true"><rect x="0" y={100 - Number(row.visitors) / max * 100} width="10" height={Number(row.visitors) / max * 100} fill="currentColor" /></svg></div><span className="text-[10px] text-muted-foreground">{new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(`${row.day}T12:00:00Z`))}</span></div>)}
+    <section aria-label={t("visitors.aria")} className="visitor-showcase section-y-sm">
+      <div className="page-shell">
+        <div className="visitor-panel">
+          <div className="visitor-summary">
+            <div className="visitor-title">
+              <span className="visitor-title-icon"><Users className="h-4 w-4" /></span>
+              <h2>{t("visitors.title")}</h2>
+            </div>
+            <div className="visitor-big">
+              <p data-testid="daily-visitors" className="visitor-big-number">
+                {error ? "—" : rows ? <AnimatedNumber value={activeValue} /> : "…"}
+              </p>
+              <p className="visitor-big-label">{labels[range]}</p>
+            </div>
+            <p className="visitor-note">
+              <Activity className="h-3.5 w-3.5" />
+              {error ? t("visitors.unavailable") : `${t("visitors.eat")} · ${t("visitors.one_per_day")}`}
+            </p>
+            <div className="visitor-filters" role="group" aria-label={t("visitors.aria")}>
+              {filters.map((filter) => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  className={`visitor-filter ${range === filter.key ? "is-active" : ""}`}
+                  aria-pressed={range === filter.key}
+                  onClick={() => setRange(filter.key)}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+            <div className="visitor-totals">
+              {filters.map((filter, i) => (
+                <span className="visitor-total" key={filter.key}>
+                  <span className={`visitor-dot visitor-dot-${i}`} />
+                  {filter.label}: <strong>{totals ? <AnimatedNumber value={totals[filter.key]} /> : "…"}</strong>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="visitor-chart">
+            <div className="visitor-chart-head">
+              <h3>{t("visitors.last7")}</h3>
+              <span className="visitor-growth">
+                <TrendingUp className="h-3.5 w-3.5" />
+                {growth === null ? "—" : `${growth > 0 ? "+" : ""}${growth.toFixed(1)}%`}
+              </span>
+            </div>
+            <div className="visitor-chart-bars">
+              {rows && (
+                <svg className="visitor-chart-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline points={points} fill="none" stroke="#0f766e" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+                  {rows.map((row, i) => (
+                    <circle
+                      key={row.day}
+                      cx={((i + 0.5) / count) * 100}
+                      cy={100 - (row.visitors / max) * 88}
+                      r="2.3"
+                      fill="#fff"
+                      stroke="#0f766e"
+                      strokeWidth="1.2"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                </svg>
+              )}
+              {(rows ?? Array.from({ length: 7 }, (_, i) => ({ day: `placeholder-${i}`, visitors: 0 }))).map((row, i) => (
+                <div className="visitor-bar-col" key={row.day}>
+                  <span className="visitor-bar-value">{row.visitors}</span>
+                  <div className="visitor-bar-track">
+                    <span
+                      className={`visitor-bar-fill ${i >= count - 2 ? "is-hot" : ""}`}
+                      style={{ height: `${Math.max(row.visitors > 0 ? 8 : 3, (row.visitors / max) * 100)}%` }}
+                    />
+                  </div>
+                  <span className="visitor-bar-day">
+                    {shortDay(row.day, locale)}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
