@@ -28,7 +28,7 @@ const shortDay = (day: string, locale: string) => {
   const index = new Date(`${day}T12:00:00Z`).getUTCDay();
   const sw = ["Jpl", "Jtt", "Jnn", "Jtn", "Alh", "Ijm", "Jms"];
   const en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  return (locale === "sw" ? sw : en)[index];
+  return (locale.startsWith("sw") ? sw : en)[index];
 };
 
 type VisitorRow = { day: string; visitors: number };
@@ -177,7 +177,7 @@ export function DailyVisitors() {
               <h3>{t("visitors.last7")}</h3>
               <span className="visitor-growth">
                 <TrendingUp className="h-3.5 w-3.5" />
-                {growth === null ? "—" : `${growth > 0 ? "+" : ""}${growth.toFixed(1)}%`}
+                {growth === null ? t("visitors.new") : `${growth > 0 ? "+" : ""}${growth.toFixed(1)}%`}
               </span>
             </div>
             <div className="visitor-chart-bars">

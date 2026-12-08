@@ -898,6 +898,7 @@ const dict: Record<string, { sw: string; en: string }> = {
   "visitors.filter_week": { sw: "Wiki Hii", en: "This Week" },
   "visitors.filter_month": { sw: "Mwezi Huu", en: "This Month" },
   "visitors.filter_year": { sw: "Mwaka Huu", en: "This Year" },
+  "visitors.new": { sw: "Mpya", en: "New" },
   "visitors.eat": { sw: "Saa za Afrika Mashariki", en: "East Africa Time" },
   "visitors.unavailable": {
     sw: "Takwimu hazipatikani kwa sasa",
