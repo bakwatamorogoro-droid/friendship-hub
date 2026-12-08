@@ -4442,3 +4442,24 @@ html { font-size: 17px; }
     background-position: center 42%;
   }
 }
+
+/* Ukurasa wa MUMSO Students: picha ya jengo kwenye kichwa */
+.students-portal-hero {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, rgba(3, 27, 43, 0.94) 0%, rgba(6, 56, 79, 0.72) 48%, rgba(6, 56, 79, 0.4) 100%),
+    url("/mumso-page-hero.jpg") center / cover no-repeat;
+  box-shadow: none;
+  border-bottom: 4px solid var(--accent);
+}
+@media (max-width: 767px) {
+  .students-portal-hero {
+    background:
+      linear-gradient(180deg, rgba(3, 27, 43, 0.9) 0%, rgba(6, 56, 79, 0.78) 100%),
+      url("/mumso-page-hero.jpg") center / cover no-repeat;
+  }
+}

@@ -85,8 +85,8 @@ function StudentsPortalPage() {
   }
 
   return (
-    <div className="page-shell py-10 md:py-14">
-      <section className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)] px-6 py-10 text-cyan-50 shadow-[0_30px_80px_-30px_rgba(8,47,73,0.55)] md:px-12 md:py-14">
+    <div className="page-shell pb-10 md:pb-14">
+      <section className="students-portal-hero relative overflow-hidden px-6 py-10 text-cyan-50 md:px-12 md:py-14">
         <div className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-sky-300/20 blur-3xl" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.25fr_0.75fr]">
