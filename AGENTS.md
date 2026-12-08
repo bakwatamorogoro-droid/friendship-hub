@@ -293,3 +293,16 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Kurasa za menyu (Huduma, Matangazo, Kuhusu, Mahafali, Ubunifu, Mikopo, Misiba, Changamoto, huduma/$slug, Jisajili) sasa zina hero ya picha ya jengo kwa upana kamili (`.digital-page-hero--bleed`).
 - Picha `public/mumso-page-hero.jpg` ni crop safi ya picha ya jengo (bila title/bar) inayotumika kwenye hero; `mumso-admin-block.jpg` inabaki kwa matumizi mengine.
 - Hero hii haina animation ya `digital-in` ili picha na title visione mara moja; title na subtitle ziko chini kushoto kama mockup.
+
+## Management Mkuu: Habari na Mawasiliano (2026-12-08)
+**Kigezo:** kiongozi wa `habari` (department slug) ni Management Mkuu pamoja na `admin`. Hakiki ya seva ni `assertManagement()` (`src/lib/leader.functions.ts`): inakubali role `admin` au role `leader` yenye `department_id` ya department yenye `slug='habari'`.
+
+**Maombi ya viongozi:** `listLeaderApplications`, `approveLeaderApplication`, `rejectLeaderApplication` zote zinatumia `assertManagement`. UI iko `LeaderApplicationsPanel` na inaonekana kwenye `MinistryWorkspace` kwa wizara ya habari tu (tab "Maombi ya Viongozi"). Idhini hutengeneza auth user kwa `password_hash` iliyohifadhiwa kwenye ombi, kisha role `leader` + department.
+
+**Tangazo rasmi:** `AnnouncementManager` ina tab tatu kwa management: "Uhariri na Uchapishaji", "Unda Tangazo", "Matangazo". Form ya "Unda Tangazo" hukusanya reference, kichwa, YAH, muhtasari, tarehe, maelezo; preview hutumia `buildOfficialNoticeHtml()` (`src/lib/official-letter.ts`) na logos za MUM/MUMSO, watermark, muhuri na reference. "Hifadhi & Chapisha" huitisha `saveAnnouncement`; "Pakua PDF" hufungua print window.
+
+**Safu mpya:** `announcements.reference_no`, `subject`, `requesting_department_id` zinahitaji migration `supabase/migrations/20261208150000_news_management_official_notices.sql`. Bila migration, `saveAnnouncement` inaanguka kwa safu za newsroom/legacy na reference haihifadhiwi; UI huonyesha reference ya muda `announcementReference()` iliyotokana na id/tarehe. **Migration ndiyo njia pekee ya kuhifadhi reference halisi.**
+
+**Public detail route:** `matangazo.$id` ni mtoto wa `matangazo` (route tree), kwa hivyo `matangazo.tsx` LAZIMA iwe na `<Outlet/>` na kurudisha `<Outlet/>` kwa pathname yoyote isiyo `/matangazo`; vinginevyo ukurasa wa tangazo huonyesha orodha.
+
+**Ukaguzi:** `npm run build` na `npx tsc --noEmit` hupita. SQL huthibitishwa kwa `pglast.parse_sql`. Migration `20261208150000_news_management_official_notices.sql` ilitumika kwenye project ya Supabase `pnqdykakwmhrnznxogzd` tarehe 2026-12-08 kupitia Management API; safu `reference_no`, `subject`, `requesting_department_id` na `is_management()` zipo live. Kwa mazingira mengine, tumia `APPLY_PENDING_MIGRATIONS.sql` (sehemu hii imeongezwa).

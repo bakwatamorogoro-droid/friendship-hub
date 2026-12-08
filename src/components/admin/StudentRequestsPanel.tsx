@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useI18n } from "@/lib/i18n";
 import { useResolvedUrl } from "@/lib/storage-url";
+import { downloadCSV, toCSV } from "@/lib/csv";
 import type { DepartmentRequest } from "@/lib/department-requests";
 import {
   loadDepartmentStageEvents,
@@ -172,6 +173,8 @@ export function StudentRequestsPanel({
     return counts;
   }, [requests]);
 
+  const challengeRows = useMemo(() => visible.filter((r) => r.kind === "changamoto"), [visible]);
+
   return (
     <div className="mw-panel">
       <div className="mw-panel-head">
@@ -206,6 +209,32 @@ export function StudentRequestsPanel({
       </div>
 
       <div className="mw-request-toolbar">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!challengeRows.length}
+          onClick={() =>
+            downloadCSV(
+              `changamoto-${new Date().toISOString().slice(0, 10)}.csv`,
+              toCSV(
+                challengeRows.map((r) => ({
+                  JINA: r.studentName,
+                  REG: r.registrationNumber,
+                  SIMU: r.phone ?? "",
+                  KOZI: r.course ?? "",
+                  AINA: r.kind === "changamoto" ? "Changamoto" : "Huduma ya Idara",
+                  KICHWA: r.title,
+                  MAELEZO: r.description ?? "",
+                  HALI: r.status,
+                  TAREHE: new Date(r.createdAt).toLocaleString("sw-TZ"),
+                })),
+              ),
+            )
+          }
+        >
+          <Download className="h-4 w-4" /> Pakua changamoto
+        </Button>
         <div className="mw-search">
           <Search className="h-4 w-4 text-muted-foreground" />
           <Input

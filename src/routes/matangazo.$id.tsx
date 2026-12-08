@@ -1,14 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { resolveStorageUrl } from "@/lib/storage-url";
-import { ArrowLeft, CalendarDays, FileText, Megaphone, Share2 } from "lucide-react";
+import { ArrowLeft, CalendarDays, Download, FileText, Megaphone, Share2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import {
   announcementDate,
+  announcementReference,
   isImage,
   loadAnnouncement,
   type Announcement,
 } from "@/lib/announcements";
+import { printOfficialNotice } from "@/lib/official-letter";
 
 export const Route = createFileRoute("/matangazo/$id")({
   head: () => ({
@@ -97,6 +99,9 @@ function AnnouncementPage() {
                   {announcementDate(a).toLocaleDateString(locale, { dateStyle: "long" })}
                 </span>
               </span>
+              <span className="rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 font-mono text-[11px] font-bold text-primary">
+                REF: {announcementReference(a)}
+              </span>
               <button
                 type="button"
                 onClick={share}
@@ -118,6 +123,26 @@ function AnnouncementPage() {
             )}
 
             <div className="news-prose mt-6">{a.content}</div>
+
+            <button
+              type="button"
+              onClick={() =>
+                printOfficialNotice({
+                  referenceNo: announcementReference(a),
+                  date: announcementDate(a),
+                  title: a.title,
+                  subject: a.subject ?? `YAH: ${a.title}`,
+                  content: a.content,
+                  requestingMinistry: "Wizara ya Habari na Mawasiliano",
+                  issuedBy: "Wizara ya Habari na Mawasiliano",
+                  watermark: true,
+                  stamp: true,
+                })
+              }
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition hover:opacity-90"
+            >
+              <Download className="h-4 w-4" /> Pakua tangazo rasmi (PDF)
+            </button>
 
             {pdf && (
               <a

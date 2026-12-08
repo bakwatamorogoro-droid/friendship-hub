@@ -21,10 +21,16 @@ export type Announcement = {
   author_id: string | null;
   author_department_id: string | null;
   review_note: string | null;
+  reference_no: string | null;
+  subject: string | null;
+  requesting_department_id: string | null;
 };
 
-export const ANNOUNCEMENT_SELECT =
+const NEWSROOM_SELECT =
   "id,title,content,excerpt,image_url,attachment_url,attachment_name,announcement_date,created_at,status,published,author_id,author_department_id,review_note";
+
+export const ANNOUNCEMENT_SELECT =
+  `${NEWSROOM_SELECT},reference_no,subject,requesting_department_id`;
 
 /** Safu zilizopo kabla ya mfumo wa wizara ya habari. */
 const LEGACY_SELECT = "id,title,content,excerpt,image_url,created_at,published,author_id";
@@ -46,6 +52,31 @@ function fromLegacy(r: any): Announcement {
     author_id: r.author_id ?? null,
     author_department_id: null,
     review_note: null,
+    reference_no: null,
+    subject: null,
+    requesting_department_id: null,
+  };
+}
+
+function fromNewsroom(r: any): Announcement {
+  return {
+    id: r.id,
+    title: r.title,
+    content: r.content,
+    excerpt: r.excerpt ?? null,
+    image_url: r.image_url ?? null,
+    attachment_url: r.attachment_url ?? null,
+    attachment_name: r.attachment_name ?? null,
+    announcement_date: r.announcement_date ?? r.created_at,
+    created_at: r.created_at,
+    status: r.status ?? (r.published ? "published" : "draft"),
+    published: !!r.published,
+    author_id: r.author_id ?? null,
+    author_department_id: r.author_department_id ?? null,
+    review_note: r.review_note ?? null,
+    reference_no: null,
+    subject: null,
+    requesting_department_id: null,
   };
 }
 
@@ -62,6 +93,14 @@ export async function loadAnnouncements(opts: LoadOpts = {}): Promise<Announceme
   const { data, error } = await q.order("announcement_date", { ascending: false });
   if (!error) return (data ?? []) as Announcement[];
 
+  if (isMissingColumn(error)) {
+    const medium = (supabase.from("announcements") as any).select(NEWSROOM_SELECT);
+    if (opts.publishedOnly) medium.eq("published", true);
+    if (opts.limit) medium.limit(opts.limit);
+    const res = await medium.order("announcement_date", { ascending: false });
+    if (!res.error) return ((res.data ?? []) as any[]).map(fromNewsroom);
+  }
+
   const legacy = (supabase.from("announcements") as any).select(LEGACY_SELECT);
   if (opts.publishedOnly) legacy.eq("published", true);
   if (opts.limit) legacy.limit(opts.limit);
@@ -77,6 +116,15 @@ export async function loadAnnouncement(id: string): Promise<Announcement | null>
     .eq("published", true)
     .maybeSingle();
   if (!error) return (data as Announcement) ?? null;
+
+  if (isMissingColumn(error)) {
+    const medium = await (supabase.from("announcements") as any)
+      .select(NEWSROOM_SELECT)
+      .eq("id", id)
+      .eq("published", true)
+      .maybeSingle();
+    if (!medium.error) return medium.data ? fromNewsroom(medium.data) : null;
+  }
 
   const res = await (supabase.from("announcements") as any)
     .select(LEGACY_SELECT)
@@ -108,6 +156,9 @@ export type AnnouncementPayload = {
   status?: AnnouncementStatus;
   author_id?: string | null;
   author_department_id?: string | null;
+  reference_no?: string | null;
+  subject?: string | null;
+  requesting_department_id?: string | null;
 };
 
 /**
@@ -128,6 +179,15 @@ export async function saveAnnouncement(
   const first = await run(full);
   if (!first.error) return { ok: true };
   if (!isMissingColumn(first.error)) return { ok: false, error: first.error.message };
+
+  // Safu mpya za tangazo rasmi hazijatumika bado; jaribu safu za newsroom.
+  const withoutOfficial = { ...full } as Record<string, unknown>;
+  delete withoutOfficial.reference_no;
+  delete withoutOfficial.subject;
+  delete withoutOfficial.requesting_department_id;
+  const medium = await run(withoutOfficial);
+  if (!medium.error) return { ok: true };
+  if (!isMissingColumn(medium.error)) return { ok: false, error: medium.error.message };
 
   // Safu za zamani pekee: `published` ndiyo hali inayowakilisha uchapishaji.
   const legacy: Record<string, unknown> = {
@@ -269,4 +329,34 @@ export function useNewsroomRole(): NewsroomRole {
   }, []);
 
   return state;
+}
+
+/** Namba ya kumbukumbu inayofuata: MUMSO/WH/2026/001. */
+export function nextAnnouncementReference(
+  rows: Array<{ reference_no?: string | null }>,
+  prefix = "WH",
+) {
+  const year = new Date().getFullYear();
+  const used = rows
+    .map((row) => row.reference_no ?? "")
+    .map((ref) => {
+      const match = ref.match(/^MUMSO\/([A-Z]+)\/(\d{4})\/(\d+)$/i);
+      return match && Number(match[2]) === year ? Number(match[3]) : 0;
+    });
+  const fallback = rows.filter((row) => !row.reference_no).length;
+  return `MUMSO/${prefix}/${year}/${String(Math.max(0, ...used, fallback) + 1).padStart(3, "0")}`;
+}
+
+/**
+ * Namba ya kumbukumbu ya kuonyesha. Kabla ya migrasheni ya tangazo rasmi,
+ * hutengeneza namba thabiti kutoka tarehe na kitambulisho cha tangazo.
+ */
+export function announcementReference(
+  a: Pick<Announcement, "id" | "reference_no" | "created_at" | "announcement_date">,
+) {
+  if (a.reference_no) return a.reference_no;
+  const year = announcementDate(a).getFullYear();
+  const digits = a.id.replace(/[^0-9a-f]/gi, "").slice(-6) || "1";
+  const seq = (parseInt(digits, 16) % 999) + 1;
+  return `MUMSO/WH/${year}/${String(seq).padStart(3, "0")}`;
 }

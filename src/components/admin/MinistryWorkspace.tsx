@@ -11,7 +11,9 @@ import {
   Paperclip,
   Save,
   Send,
+  ShieldCheck,
   Sparkles,
+  UserCheck,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +45,7 @@ import { DocumentsPanel } from "@/components/admin/DocumentsPanel";
 import { StudentRequestsPanel } from "@/components/admin/StudentRequestsPanel";
 import { LettersPanel } from "@/components/admin/LettersPanel";
 import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
+import { LeaderApplicationsPanel } from "@/components/admin/LeaderApplicationsPanel";
 import { buildDepartmentRequests } from "@/lib/department-requests";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -56,7 +59,8 @@ type Section =
   | "nyaraka"
   | "ripoti"
   | "mawasiliano"
-  | "matangazo";
+  | "matangazo"
+  | "uongozi";
 
 /**
  * Paneli ya kiongozi: maombi ya wanafunzi wa idara yake, majibu na barua,
@@ -112,6 +116,11 @@ export function MinistryWorkspace({
       label: t("mgmt.tab_announce"),
       icon: Megaphone,
     });
+    sections.splice(2, 0, {
+      key: "uongozi",
+      label: "Maombi ya Viongozi",
+      icon: UserCheck,
+    });
   }
 
   return (
@@ -144,9 +153,14 @@ export function MinistryWorkspace({
               {t("mw.challenges_short")}
             </span>
             {role.isNewsMinistry && (
-              <span className="mgmt-chip">
-                <Megaphone className="h-3.5 w-3.5" /> {t("news.newsroom")}
-              </span>
+              <>
+                <span className="mgmt-chip">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Management Mkuu
+                </span>
+                <span className="mgmt-chip">
+                  <Megaphone className="h-3.5 w-3.5" /> {t("news.newsroom")}
+                </span>
+              </>
             )}
           </div>
         </div>
@@ -195,8 +209,12 @@ export function MinistryWorkspace({
           canPublish
           departmentId={role.departmentId}
           departmentName={role.departmentName}
+          authorName={role.displayName}
+          authorPosition={role.position}
         />
       )}
+
+      {section === "uongozi" && role.isNewsMinistry && <LeaderApplicationsPanel />}
 
       {section === "idhini" && (
         <ApprovalsPanel canDecide={role.isNewsMinistry || role.isAdmin} userId={userId} />

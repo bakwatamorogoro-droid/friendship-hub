@@ -8,11 +8,17 @@ import {
   isImage,
   isPdf,
   loadAnnouncements,
+  nextAnnouncementReference,
   saveAnnouncement,
   setAnnouncementStatus,
   statusKey,
   type Announcement,
 } from "@/lib/announcements";
+import {
+  buildOfficialNoticeHtml,
+  printOfficialNotice,
+  type OfficialNoticeData,
+} from "@/lib/official-letter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +28,7 @@ import { useI18n } from "@/lib/i18n";
 import {
   CalendarDays,
   CheckCircle2,
+  Download,
   FileText,
   ImagePlus,
   Loader2,
@@ -44,9 +51,12 @@ type Draft = {
   attachment_url: string;
   attachment_name: string;
   status: "draft" | "pending" | "published" | "rejected";
+  reference_no: string;
+  subject: string;
+  requesting_department_id: string;
 };
 
-const emptyDraft = (): Draft => ({
+const emptyDraft = (canPublish = false): Draft => ({
   id: null,
   title: "",
   excerpt: "",
@@ -55,7 +65,10 @@ const emptyDraft = (): Draft => ({
   image_url: "",
   attachment_url: "",
   attachment_name: "",
-  status: "pending",
+  status: canPublish ? "published" : "pending",
+  reference_no: "",
+  subject: "",
+  requesting_department_id: "",
 });
 
 /** Hali ya tangazo kama chip yenye rangi ya mfumo. */
@@ -88,30 +101,48 @@ export function AnnouncementManager({
   canPublish,
   departmentId,
   departmentName,
+  authorName,
+  authorPosition,
 }: {
   canPublish: boolean;
   departmentId: string | null;
   departmentName: string | null;
+  authorName?: string;
+  authorPosition?: string | null;
 }) {
   const { t, locale } = useI18n();
   const [rows, setRows] = useState<Announcement[]>([]);
   const [deptNames, setDeptNames] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [draft, setDraft] = useState<Draft>(() => emptyDraft(canPublish));
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [reviewNote, setReviewNote] = useState("");
+  const [deptOptions, setDeptOptions] = useState<Array<{ id: string; name: string }>>([]);
+  const [branding, setBranding] = useState<{ mumso: string; mum: string }>({
+    mumso: "/mumso-logo.jpg",
+    mum: "/mumso-logo.jpg",
+  });
 
   const load = useCallback(async () => {
-    const [raw, { data: depts }] = await Promise.all([
+    const [raw, { data: depts }, { data: settings }] = await Promise.all([
       loadAnnouncements(),
-      supabase.from("departments").select("id,name"),
+      supabase.from("departments").select("id,name").order("name"),
+      (supabase.from("site_settings") as any)
+        .select("logo_url,mum_logo_url")
+        .limit(1)
+        .maybeSingle(),
     ]);
     const names: Record<string, string> = {};
     (depts ?? []).forEach((d: any) => {
       names[d.id] = d.name;
     });
     setDeptNames(names);
+    setDeptOptions((depts ?? []) as Array<{ id: string; name: string }>);
+    setBranding({
+      mumso: settings?.logo_url || "/mumso-logo.jpg",
+      mum: settings?.mum_logo_url || settings?.logo_url || "/mumso-logo.jpg",
+    });
     const withUrls = await Promise.all(
       raw.map(async (r) => ({
         ...r,
@@ -120,8 +151,17 @@ export function AnnouncementManager({
       })),
     );
     setRows(withUrls);
+    setDraft((current) =>
+      current.id || current.reference_no
+        ? current
+        : {
+            ...current,
+            reference_no: nextAnnouncementReference(raw),
+            requesting_department_id: current.requesting_department_id || departmentId || "",
+          },
+    );
     setLoading(false);
-  }, []);
+  }, [departmentId]);
 
   useEffect(() => {
     load();
@@ -139,15 +179,39 @@ export function AnnouncementManager({
     () =>
       canPublish
         ? rows
-        : rows.filter(
-            (r) => r.status === "published" || r.author_department_id === departmentId,
-          ),
+        : rows.filter((r) => r.status === "published" || r.author_department_id === departmentId),
     [rows, canPublish, departmentId],
   );
 
   const reset = () => {
-    setDraft(emptyDraft());
+    setDraft({
+      ...emptyDraft(canPublish),
+      reference_no: nextAnnouncementReference(rows),
+      requesting_department_id: departmentId || "",
+    });
     setReviewNote("");
+  };
+
+  const previewTitle = draft.title.trim() || draft.content.trim().split(/\n+/)[0]?.slice(0, 140) || "TANGAZO RASMI LA MUMSO";
+  const previewSubject = draft.subject.trim() || `YAH: ${previewTitle}`;
+  const previewDepartment =
+    deptNames[draft.requesting_department_id || departmentId || ""] ||
+    departmentName ||
+    "Wizara ya Habari na Mawasiliano";
+  const preview: OfficialNoticeData = {
+    referenceNo: draft.reference_no || nextAnnouncementReference(rows),
+    date: draft.announcement_date || new Date().toISOString(),
+    title: previewTitle,
+    subject: previewSubject,
+    content: draft.content,
+    requestingMinistry: previewDepartment,
+    issuedBy: authorName
+      ? `${authorName}${authorPosition ? ` — ${authorPosition}` : ""}`
+      : "Wizara ya Habari na Mawasiliano",
+    mumsoLogoUrl: branding.mumso,
+    mumLogoUrl: branding.mum,
+    watermark: true,
+    stamp: true,
   };
 
   const upload = async (file: File, prefix: string): Promise<string | null> => {
@@ -198,17 +262,23 @@ export function AnnouncementManager({
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!draft.title.trim() || !draft.content.trim()) {
-      toast.error("Kichwa na maelezo yanahitajika.");
+    const title =
+      draft.title.trim() ||
+      draft.content.trim().split(/\n+/)[0]?.slice(0, 140) ||
+      "";
+    if (!title || !draft.content.trim()) {
+      toast.error("Maelezo ya tangazo yanahitajika.");
       return;
     }
     setSaving(true);
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    const requestingDepartmentId =
+      draft.requesting_department_id || departmentId || null;
     const res = await saveAnnouncement(
       {
-        title: draft.title.trim(),
+        title,
         content: draft.content,
         excerpt: draft.excerpt.trim() || null,
         image_url: draft.image_url || null,
@@ -219,7 +289,10 @@ export function AnnouncementManager({
           : new Date().toISOString(),
         status: canPublish ? draft.status : "pending",
         author_id: user?.id ?? null,
-        author_department_id: departmentId,
+        author_department_id: requestingDepartmentId,
+        reference_no: draft.reference_no || nextAnnouncementReference(rows),
+        subject: draft.subject.trim() || `YAH: ${title}`,
+        requesting_department_id: requestingDepartmentId,
       },
       draft.id,
     );
@@ -234,6 +307,12 @@ export function AnnouncementManager({
   };
 
   const setStatus = async (row: Announcement, status: Announcement["status"], note?: string) => {
+    if (status === "published" && !row.reference_no) {
+      // Wizara nyingine hutuma bila reference; Management Mkuu huipatia wakati wa kuchapisha.
+      await (supabase.from("announcements") as any)
+        .update({ reference_no: nextAnnouncementReference(rows) })
+        .eq("id", row.id);
+    }
     const res = await setAnnouncementStatus(row, status, note);
     if (!res.ok) {
       toast.error(res.error ?? t("common.error"));
@@ -267,6 +346,10 @@ export function AnnouncementManager({
       attachment_url: row.attachment_url ?? "",
       attachment_name: row.attachment_name ?? "",
       status: row.status,
+      reference_no: row.reference_no ?? nextAnnouncementReference(rows),
+      subject: row.subject ?? "",
+      requesting_department_id:
+        row.requesting_department_id ?? row.author_department_id ?? departmentId ?? "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -280,7 +363,7 @@ export function AnnouncementManager({
         {canPublish && (
           <TabsTrigger value="review" className="flex-1 gap-2 font-semibold">
             <CheckCircle2 className="h-4 w-4" />
-            {t("news.st_pending")}
+            {canPublish ? "Uhariri na Uchapishaji" : t("news.st_pending")}
             {pending.length > 0 && (
               <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
                 {pending.length}
@@ -289,7 +372,7 @@ export function AnnouncementManager({
           </TabsTrigger>
         )}
         <TabsTrigger value="submit" className="flex-1 gap-2 font-semibold">
-          <Send className="h-4 w-4" /> {t("news.submit")}
+          <Send className="h-4 w-4" /> {canPublish ? "Unda Tangazo" : t("news.submit")}
         </TabsTrigger>
         <TabsTrigger value="all" className="flex-1 gap-2 font-semibold">
           <Megaphone className="h-4 w-4" /> {t("mgmt.tab_announce")}
@@ -380,126 +463,246 @@ export function AnnouncementManager({
 
       {/* ===== Kutuma tangazo ===== */}
       <TabsContent value="submit">
-        <form onSubmit={save} className="surface surface-pad max-w-3xl space-y-4">
-          <div>
-            <h2 className="text-lg font-bold">{draft.id ? t("common.edit") : t("news.submit")}</h2>
-            {!canPublish && (
-              <p className="mt-1 text-sm text-muted-foreground">{t("news.submit_lead")}</p>
+        <div
+          className={
+            canPublish ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.95fr)]" : ""
+          }
+        >
+          <form
+            onSubmit={save}
+            className={`surface surface-pad space-y-4 ${canPublish ? "" : "max-w-3xl"}`}
+          >
+            <div>
+              <h2 className="text-lg font-bold">
+                {draft.id
+                  ? t("common.edit")
+                  : canPublish
+                    ? "Tangazo Rasmi la Management Mkuu"
+                    : t("news.submit")}
+              </h2>
+              {!canPublish && (
+                <p className="mt-1 text-sm text-muted-foreground">{t("news.submit_lead")}</p>
+              )}
+            </div>
+
+            {canPublish && (
+              <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground/85">
+                <p className="font-bold text-primary">
+                  Management Mkuu — Wizara ya Habari na Mawasiliano
+                </p>
+                <p className="mt-1">
+                  Andika <strong>maelezo ya tangazo pekee</strong>. Nembo ya MUMSO na MUM, tarehe,
+                  muhuri, watermark na reference number huzalishwa moja kwa moja kwenye tangazo rasmi.
+                </p>
+              </div>
             )}
-          </div>
 
-          <div className="space-y-2">
-            <Label>Kichwa cha habari</Label>
-            <Input
-              value={draft.title}
-              onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
-              required
-              maxLength={200}
-              placeholder="Kichwa cha tangazo"
-            />
-          </div>
+            {canPublish && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Wizara inayoomba / kutoa tangazo</Label>
+                  <select
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    value={draft.requesting_department_id}
+                    onChange={(e) =>
+                      setDraft((d) => ({ ...d, requesting_department_id: e.target.value }))
+                    }
+                  >
+                    <option value="">— Chagua wizara —</option>
+                    {deptOptions.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Reference No.</Label>
+                  <Input
+                    value={draft.reference_no}
+                    onChange={(e) => setDraft((d) => ({ ...d, reference_no: e.target.value }))}
+                    className="font-mono"
+                    placeholder="MUMSO/WH/2026/001"
+                  />
+                </div>
+              </div>
+            )}
 
-          <div className="space-y-2">
-            <Label>Muhtasari mfupi (hiari)</Label>
-            <Input
-              value={draft.excerpt}
-              onChange={(e) => setDraft((d) => ({ ...d, excerpt: e.target.value }))}
-              maxLength={300}
-              placeholder="Sentensi moja ya kuvutia"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Tarehe ya tangazo</Label>
-            <Input
-              type="datetime-local"
-              value={draft.announcement_date}
-              onChange={(e) => setDraft((d) => ({ ...d, announcement_date: e.target.value }))}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Picha ya tangazo</Label>
-              <div className="flex items-center gap-3">
+              <Label>Kichwa cha habari {canPublish ? "(hiari)" : ""}</Label>
+              <Input
+                value={draft.title}
+                onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
+                required={!canPublish}
+                maxLength={200}
+                placeholder={
+                  canPublish
+                    ? "Acha tupu — litachukuliwa kutoka mstari wa kwanza wa maelezo"
+                    : "Kichwa cha tangazo"
+                }
+              />
+            </div>
+
+            {canPublish && (
+              <div className="space-y-2">
+                <Label>YAH (subject)</Label>
+                <Input
+                  value={draft.subject}
+                  onChange={(e) => setDraft((d) => ({ ...d, subject: e.target.value }))}
+                  maxLength={240}
+                  placeholder="YAH: TANGAZO LA MUHIMU KWA WANAFUNZI"
+                />
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label>Muhtasari mfupi (hiari)</Label>
+              <Input
+                value={draft.excerpt}
+                onChange={(e) => setDraft((d) => ({ ...d, excerpt: e.target.value }))}
+                maxLength={300}
+                placeholder="Sentensi moja ya kuvutia"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Tarehe ya tangazo</Label>
+              <Input
+                type="datetime-local"
+                value={draft.announcement_date}
+                onChange={(e) => setDraft((d) => ({ ...d, announcement_date: e.target.value }))}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Picha ya tangazo</Label>
+                <div className="flex items-center gap-3">
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploading}
+                    onChange={(e) => onPickImage(e.target.files?.[0])}
+                  />
+                  {draft.image_url && (
+                    <img
+                      src={draft.image_url}
+                      alt=""
+                      className="h-14 w-14 rounded-lg border border-border object-cover"
+                    />
+                  )}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="flex items-center gap-1.5">
+                  <ImagePlus className="h-3.5 w-3.5" /> {t("news.attachment_hint")}
+                </Label>
                 <Input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,application/pdf"
                   disabled={uploading}
-                  onChange={(e) => onPickImage(e.target.files?.[0])}
+                  onChange={(e) => onPickAttachment(e.target.files?.[0])}
                 />
-                {draft.image_url && (
-                  <img
-                    src={draft.image_url}
-                    alt=""
-                    className="h-14 w-14 rounded-lg border border-border object-cover"
-                  />
+                {draft.attachment_name && (
+                  <p className="truncate text-xs text-muted-foreground">{draft.attachment_name}</p>
                 )}
               </div>
             </div>
+
             <div className="space-y-2">
-              <Label className="flex items-center gap-1.5">
-                <ImagePlus className="h-3.5 w-3.5" /> {t("news.attachment_hint")}
-              </Label>
-              <Input
-                type="file"
-                accept="image/*,application/pdf"
-                disabled={uploading}
-                onChange={(e) => onPickAttachment(e.target.files?.[0])}
+              <Label>{canPublish ? "Maelezo ya tangazo" : "Maelezo marefu"}</Label>
+              <Textarea
+                value={draft.content}
+                onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
+                required
+                rows={canPublish ? 12 : 10}
+                placeholder={
+                  canPublish
+                    ? "Andika maelezo ya tangazo hapa. Nembo, muhuri, watermark na reference number vitaongezwa kwenye tangazo rasmi…"
+                    : "Andika tangazo kwa ukamilifu…"
+                }
               />
-              {draft.attachment_name && (
-                <p className="truncate text-xs text-muted-foreground">{draft.attachment_name}</p>
+            </div>
+
+            {canPublish && (
+              <div className="space-y-2">
+                <Label>{t("news.status")}</Label>
+                <div className="flex flex-wrap gap-2">
+                  {(["draft", "published"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setDraft((d) => ({ ...d, status: s }))}
+                      className={`news-chip news-chip-${s} transition ${
+                        draft.status === s ? "ring-2 ring-primary" : "opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      {t(statusKey(s))}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={saving || uploading} className="font-semibold">
+                {saving ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : canPublish ? (
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                ) : (
+                  <Send className="mr-2 h-4 w-4" />
+                )}
+                {draft.id
+                  ? "Hifadhi"
+                  : canPublish
+                    ? draft.status === "published"
+                      ? "Hifadhi & Chapisha"
+                      : "Hifadhi Rasimu"
+                    : t("news.submit")}
+              </Button>
+              {canPublish && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    if (!printOfficialNotice(preview)) {
+                      toast.error("Ruhusu pop-up ili kupakua tangazo rasmi.");
+                    }
+                  }}
+                >
+                  <Download className="mr-2 h-4 w-4" /> Pakua PDF
+                </Button>
+              )}
+              {draft.id && (
+                <Button type="button" variant="outline" onClick={reset}>
+                  {t("common.cancel")}
+                </Button>
               )}
             </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Maelezo marefu</Label>
-            <Textarea
-              value={draft.content}
-              onChange={(e) => setDraft((d) => ({ ...d, content: e.target.value }))}
-              required
-              rows={10}
-              placeholder="Andika tangazo kwa ukamilifu…"
-            />
-          </div>
+          </form>
 
           {canPublish && (
-            <div className="space-y-2">
-              <Label>{t("news.status")}</Label>
-              <div className="flex flex-wrap gap-2">
-                {(["draft", "pending", "published"] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setDraft((d) => ({ ...d, status: s }))}
-                    className={`news-chip news-chip-${s} transition ${
-                      draft.status === s ? "ring-2 ring-primary" : "opacity-70 hover:opacity-100"
-                    }`}
-                  >
-                    {t(statusKey(s))}
-                  </button>
-                ))}
+            <aside className="space-y-3 xl:sticky xl:top-24 xl:self-start">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                    Live document preview
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Tangazo rasmi lenye nembo, muhuri, watermark na reference number.
+                  </p>
+                </div>
+                <span className="news-chip news-chip-published">MUMSO / MUM</span>
               </div>
-            </div>
+              <iframe
+                title="Tangazo rasmi la MUMSO"
+                srcDoc={buildOfficialNoticeHtml(preview)}
+                className="official-preview-frame"
+              />
+            </aside>
           )}
-
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={saving || uploading} className="font-semibold">
-              {saving ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="mr-2 h-4 w-4" />
-              )}
-              {draft.id ? t("common.edit") : t("news.submit")}
-            </Button>
-            {draft.id && (
-              <Button type="button" variant="outline" onClick={reset}>
-                {t("common.cancel")}
-              </Button>
-            )}
-          </div>
-        </form>
+        </div>
       </TabsContent>
 
       {/* ===== Matangazo yote ===== */}

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { resolveStorageUrl } from "@/lib/storage-url";
 import { Megaphone, ArrowRight, CalendarDays } from "lucide-react";
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/matangazo")({
 
 function MatangazoPage() {
   const { t, locale } = useI18n();
+  const { pathname } = useLocation();
   const [items, setItems] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -39,6 +40,9 @@ function MatangazoPage() {
       setLoading(false);
     });
   }, []);
+
+  // `/matangazo/$id` ni mtoto wa route hii; mzazi haupaswi kuonyesha orodha.
+  if (pathname.replace(/\/$/, "") !== "/matangazo") return <Outlet />;
 
   const [lead, ...rest] = items;
 

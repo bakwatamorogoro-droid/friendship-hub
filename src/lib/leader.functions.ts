@@ -101,20 +101,51 @@ export const submitLeaderApplication = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-async function assertAdmin(context: any) {
+async function assertManagement(context: any) {
   const { data: roles } = await context.supabase
     .from("user_roles")
-    .select("role")
+    .select("role,department_id")
     .eq("user_id", context.userId);
-  if (!(roles ?? []).some((r: any) => r.role === "admin"))
-    throw new Error("Huna ruhusa. Admin Mkuu tu ndiye anayeidhinisha viongozi.");
+  const rows = (roles ?? []) as Array<{ role: string; department_id: string | null }>;
+  if (rows.some((r) => r.role === "admin")) return;
+
+  const leader = rows.find((r) => r.role === "leader" && r.department_id);
+  if (!leader?.department_id)
+    throw new Error("Huna ruhusa. Wizara ya Habari na Mawasiliano ndiyo Management Mkuu.");
+
+  const { data: dept } = await context.supabase
+    .from("departments")
+    .select("slug")
+    .eq("id", leader.department_id)
+    .maybeSingle();
+  if (dept?.slug !== "habari")
+    throw new Error("Huna ruhusa. Wizara ya Habari na Mawasiliano ndiyo Management Mkuu.");
 }
+
+/** Orodha ya maombi ya viongozi kwa Management Mkuu (Wizara ya Habari). */
+export const listLeaderApplications = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertManagement(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: rows, error }, { data: depts }] = await Promise.all([
+      (supabaseAdmin.from("leader_applications") as any)
+        .select(
+          "id,full_name,registration_number,course,year_of_study,position,phone,department_id,status,created_at,approved_user_id",
+        )
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabaseAdmin.from("departments").select("id,name,slug").order("name"),
+    ]);
+    if (error) throw new Error(error.message);
+    return { rows: (rows ?? []) as any[], departments: (depts ?? []) as any[] };
+  });
 
 export const approveLeaderApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ applicationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertManagement(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: app } = await (supabaseAdmin.from("leader_applications") as any)
       .select("*")
@@ -223,7 +254,7 @@ export const rejectLeaderApplication = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ applicationId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
-    await assertAdmin(context);
+    await assertManagement(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: app } = await (supabaseAdmin.from("leader_applications") as any)
       .select("approved_user_id,status")

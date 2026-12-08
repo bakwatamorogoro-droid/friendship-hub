@@ -681,10 +681,14 @@ function AdminPage() {
           <header className="management-header sticky top-0 z-30 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card/95 px-5 py-4 backdrop-blur md:px-8">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                MUMSO / {isAdmin ? "Menejimenti" : "Wizara"}
+                MUMSO / {isAdmin ? "Menejimenti" : newsroom.isNewsMinistry ? "Management Mkuu" : "Wizara"}
               </p>
               <h1 className="mt-1 truncate text-xl font-bold">
-                {isAdmin ? "Management System" : (deptName ?? "Paneli ya Kiongozi")}
+                {isAdmin
+                  ? "Management System"
+                  : newsroom.isNewsMinistry
+                    ? "Management Mkuu — Habari na Mawasiliano"
+                    : (deptName ?? "Paneli ya Kiongozi")}
               </h1>
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -702,7 +706,7 @@ function AdminPage() {
                     {displayName || (isAdmin ? "Menejimenti" : "Kiongozi")}
                   </p>
                   <p className="truncate text-[11px] leading-tight text-muted-foreground">
-                    {isAdmin ? "Admin" : (deptName ?? "Kiongozi")}
+                    {isAdmin ? "Admin" : newsroom.isNewsMinistry ? "Management Mkuu" : (deptName ?? "Kiongozi")}
                   </p>
                 </div>
               </div>

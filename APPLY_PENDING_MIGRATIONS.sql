@@ -1157,4 +1157,66 @@ COMMENT ON FUNCTION public.student_overview(text) IS
 -- Washa MUMSO AI. Widget hufanya kazi bila ufunguo wowote (Pollinations).
 UPDATE public.service_status SET enabled = true WHERE key = 'ai';
 
+-- ============================================================
+-- 20261208150000_news_management_official_notices.sql
+-- ============================================================
+ALTER TABLE public.announcements
+  ADD COLUMN IF NOT EXISTS reference_no text,
+  ADD COLUMN IF NOT EXISTS subject text,
+  ADD COLUMN IF NOT EXISTS requesting_department_id uuid
+    REFERENCES public.departments(id) ON DELETE SET NULL;
+
+CREATE INDEX IF NOT EXISTS idx_announcements_reference_no
+  ON public.announcements (reference_no)
+  WHERE reference_no IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.is_management(_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT public.has_role(_user_id, 'admin')
+      OR public.is_news_ministry(_user_id);
+$$;
+
+REVOKE ALL ON FUNCTION public.is_management(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_management(uuid) TO authenticated;
+
+DROP POLICY IF EXISTS "Admins view applications" ON public.leader_applications;
+DROP POLICY IF EXISTS "Management view applications" ON public.leader_applications;
+CREATE POLICY "Management view applications"
+ON public.leader_applications FOR SELECT TO authenticated
+USING (public.is_management(auth.uid()));
+
+DROP POLICY IF EXISTS "Admins update applications" ON public.leader_applications;
+DROP POLICY IF EXISTS "Management update applications" ON public.leader_applications;
+CREATE POLICY "Management update applications"
+ON public.leader_applications FOR UPDATE TO authenticated
+USING (public.is_management(auth.uid()))
+WITH CHECK (public.is_management(auth.uid()));
+
+DROP POLICY IF EXISTS "Admins delete applications" ON public.leader_applications;
+DROP POLICY IF EXISTS "Management delete applications" ON public.leader_applications;
+CREATE POLICY "Management delete applications"
+ON public.leader_applications FOR DELETE TO authenticated
+USING (public.is_management(auth.uid()));
+
+DROP POLICY IF EXISTS "Management updates leaders" ON public.leaders;
+CREATE POLICY "Management updates leaders"
+ON public.leaders FOR UPDATE TO authenticated
+USING (public.is_management(auth.uid()))
+WITH CHECK (public.is_management(auth.uid()));
+
+DROP POLICY IF EXISTS "Management inserts leaders" ON public.leaders;
+CREATE POLICY "Management inserts leaders"
+ON public.leaders FOR INSERT TO authenticated
+WITH CHECK (public.is_management(auth.uid()));
+
+DROP POLICY IF EXISTS "Management views announcements" ON public.announcements;
+CREATE POLICY "Management views announcements"
+ON public.announcements FOR SELECT TO authenticated
+USING (public.is_management(auth.uid()));
+
 COMMIT;
