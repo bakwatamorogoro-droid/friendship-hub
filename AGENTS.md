@@ -267,3 +267,9 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Sehemu ya "Huduma Kuu" kwenye `/` inatumia muundo wa mockup: kichwa cha kijani cha mviringo, mistari ya dhahabu, kadi nne zenye ikoni za mviringo, kitufe cha "Soma zaidi", na mawimbi ya kijani/dhahabu chini (`.services-showcase*` kwenye `src/styles.css`).
 - Kadi ya "Loan Form (HESLB)" (`LoanQuickLink`) imeondolewa kabisa kwenye ukurasa wa mwanzo.
 - "Ingia (Mwanafunzi)" na "Jisajili" zimeondolewa kwenye orodha ya menu; kitufe cha "Ingia" kilichopo pembeni kinabaki.
+
+## Rangi ya kijani/dhahabu kwenye huduma zote (2026-12-07)
+- `--service-accent` na `--service-background`/`--service-soft`/`--service-border` sasa ni kijani (hue 160) badala ya bluu; hii hubadilisha fomu za huduma (`/mikopo`, `/misiba`, `/huduma/$slug`).
+- `.digital-page-hero` ina mstari wa dhahabu chini; kadi za fomu zina mstari wa dhahabu juu.
+- Kadi za idara kwenye `/huduma` zina `.service-dept-card`: ikoni ya mviringo ya kijani na mstari wa dhahabu juu.
+- Sehemu za nyumbani (Neno la Rais, Habari, Viungo Muhimu) zimehamishwa kutoka cyan/teal kwenda kijani/dhahabu.

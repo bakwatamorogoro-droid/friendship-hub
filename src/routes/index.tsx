@@ -285,7 +285,7 @@ function PresidentBanner() {
 
   return (
     <section className="page-shell pt-14">
-      <div className="relative overflow-hidden rounded-[2rem] border border-cyan-200/60 bg-[linear-gradient(135deg,#062c3e_0%,#0b4f6c_45%,#0e7490_100%)] text-white shadow-[0_30px_80px_-30px_rgba(8,47,73,0.55)]">
+      <div className="relative overflow-hidden rounded-[2rem] border border-emerald-200/60 bg-[linear-gradient(135deg,#043d33_0%,#065f46_48%,#047857_100%)] text-white shadow-[0_30px_80px_-30px_rgba(4,47,40,0.55)]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(34,211,238,0.25),transparent_45%)]" />
         <div className="relative grid items-center gap-8 p-7 md:grid-cols-[220px_1fr] md:p-10">
           <div className="mx-auto md:mx-0">
@@ -293,26 +293,26 @@ function PresidentBanner() {
               <img
                 src={photo}
                 alt={s?.president_name ?? "Rais wa MUMSO"}
-                className="avatar-ring h-44 w-44 rounded-[1.75rem] border-4 border-cyan-200/30 object-cover shadow-2xl ring-1 ring-cyan-200/20"
+                className="avatar-ring h-44 w-44 rounded-[1.75rem] border-4 border-emerald-200/30 object-cover shadow-2xl ring-1 ring-emerald-200/20"
               />
             ) : (
-              <div className="grid h-44 w-44 place-items-center rounded-[1.75rem] border-4 border-cyan-200/30 bg-white/10">
+              <div className="grid h-44 w-44 place-items-center rounded-[1.75rem] border-4 border-emerald-200/30 bg-white/10">
                 <Users className="h-14 w-14 opacity-80" />
               </div>
             )}
           </div>
           <div>
-            <span className="inline-block rounded-full bg-cyan-300 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cyan-950">
+            <span className="inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-950">
               {t("home.president_word")}
             </span>
             <h2 className="mt-4 text-2xl font-black leading-tight md:text-4xl">
               {s?.president_name}
             </h2>
-            <p className="mt-1 font-medium text-cyan-100/85">
+            <p className="mt-1 font-medium text-emerald-100/85">
               {s?.president_title ?? t("home.president")}
             </p>
             {s?.president_message && (
-              <blockquote className="mt-5 border-l-4 border-cyan-300 pl-4 text-base leading-relaxed text-cyan-50/95 whitespace-pre-wrap md:text-lg">
+              <blockquote className="mt-5 border-l-4 border-amber-300 pl-4 text-base leading-relaxed text-emerald-50/95 whitespace-pre-wrap md:text-lg">
                 “{s.president_message}”
               </blockquote>
             )}
@@ -336,7 +336,7 @@ function NewsSection() {
   }, []);
 
   return (
-    <section className="border-y border-cyan-100/70 bg-white/60 section-y">
+    <section className="border-y border-emerald-100/70 bg-white/60 section-y">
       <div className="page-shell">
         <div className="section-head section-head-row">
           <div>
@@ -408,24 +408,24 @@ function LinkCard({ l }: { l: any }) {
       href={l.url}
       target="_blank"
       rel="noreferrer noopener"
-      className="group flex items-center gap-4 rounded-2xl border border-cyan-100/80 bg-white p-4 shadow-[0_18px_50px_-40px_rgba(8,145,178,0.45)] transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-[0_22px_60px_-40px_rgba(8,145,178,0.6)]"
+      className="group flex items-center gap-4 rounded-2xl border border-emerald-100/80 bg-white p-4 shadow-[0_18px_50px_-40px_rgba(4,120,87,0.45)] transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[0_22px_60px_-40px_rgba(4,120,87,0.6)]"
     >
-      <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-cyan-100 bg-cyan-50/50 p-1.5">
+      <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50/50 p-1.5">
         {img ? (
           <img src={img} alt={l.label} loading="lazy" className="h-full w-full object-contain" />
         ) : (
-          <LinkIcon className="h-6 w-6 text-cyan-700" />
+          <LinkIcon className="h-6 w-6 text-emerald-700" />
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-foreground transition group-hover:text-cyan-700">
+        <p className="truncate text-sm font-bold text-foreground transition group-hover:text-emerald-700">
           {l.label}
         </p>
         {l.description && (
           <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{l.description}</p>
         )}
       </div>
-      <ExternalLink className="h-4 w-4 shrink-0 text-cyan-600 transition group-hover:translate-x-0.5" />
+      <ExternalLink className="h-4 w-4 shrink-0 text-emerald-600 transition group-hover:translate-x-0.5" />
     </a>
   );
 }

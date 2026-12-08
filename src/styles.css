@@ -91,7 +91,7 @@
   --hero-image: url("/mumso-admin-block.jpg");
   --system-photo-image: url("/mumso-admin-block-bg.jpg");
   --hero-overlay: linear-gradient(180deg, rgba(2, 18, 30, 0.76) 0%, rgba(2, 18, 30, 0.34) 44%, rgba(2, 18, 30, 0.86) 100%);
-  --system-photo-overlay: linear-gradient(180deg, rgba(247, 250, 248, 0.46) 0%, rgba(247, 250, 248, 0.68) 48%, rgba(247, 250, 248, 0.84) 100%);
+  --system-photo-overlay: linear-gradient(180deg, rgba(240, 253, 244, 0.46) 0%, rgba(236, 253, 245, 0.68) 48%, rgba(240, 253, 244, 0.86) 100%);
   --gradient-accent: linear-gradient(135deg, oklch(0.78 0.16 80), oklch(0.68 0.18 55));
   --shadow-elegant: 0 18px 50px -14px oklch(0.4 0.13 158 / 0.28);
   --shadow-card: 0 4px 20px -6px oklch(0.17 0.045 155 / 0.1);
@@ -358,8 +358,8 @@
   position: absolute; inset: 0;
   background:
     linear-gradient(180deg, rgba(2, 18, 30, 0) 0%, rgba(2, 18, 30, 0.12) 40%, rgba(2, 18, 30, 0.78) 100%),
-    radial-gradient(circle at 20% 20%, oklch(0.62 0.18 245 / 0.35), transparent 40%),
-    radial-gradient(circle at 80% 80%, oklch(0.75 0.15 75 / 0.25), transparent 40%);
+    radial-gradient(circle at 20% 20%, oklch(0.62 0.18 158 / 0.38), transparent 40%),
+    radial-gradient(circle at 80% 80%, oklch(0.78 0.16 82 / 0.3), transparent 40%);
   pointer-events: none;
 }
 @keyframes routeloader {
@@ -726,10 +726,10 @@ html { font-size: 17px; }
   --workspace-sidebar-foreground: oklch(0.98 0.005 175);
   --workspace-sidebar-border: oklch(0.34 0.04 175);
   --workspace-sidebar-active: oklch(0.39 0.08 170);
-  --service-background: oklch(0.975 0.018 210);
-  --service-accent: oklch(0.48 0.13 235);
-  --service-soft: oklch(0.955 0.03 220);
-  --service-border: oklch(0.87 0.04 220);
+  --service-background: oklch(0.975 0.014 160);
+  --service-accent: oklch(0.43 0.12 158);
+  --service-soft: oklch(0.955 0.026 160);
+  --service-border: oklch(0.87 0.045 160);
 }
 .dark {
   --workspace-background: var(--background);
@@ -761,12 +761,12 @@ html { font-size: 17px; }
 .management-main table th { white-space: nowrap; letter-spacing: 0; }
 .management-main table td { white-space: normal; overflow-wrap: anywhere; }
 .service-form-page { background-color: color-mix(in oklab, var(--service-background) 82%, transparent); --form-blue: var(--service-accent); --form-blue-soft: var(--service-soft); }
-.service-form-page .digital-page-hero { background: var(--hero-overlay), var(--hero-image); background-size: 118% auto; background-position: center 42%; border-radius: 0; min-height: clamp(250px, 28vw, 330px); box-shadow: none; border-bottom: 4px solid var(--service-accent); }
+.service-form-page .digital-page-hero { background: var(--hero-overlay), var(--hero-image); background-size: 118% auto; background-position: center 42%; border-radius: 0; min-height: clamp(250px, 28vw, 330px); box-shadow: none; border-bottom: 4px solid var(--accent); }
 .service-form-page .digital-page-hero::after {
   display: block;
   background: linear-gradient(180deg, rgba(2, 18, 30, 0) 0%, rgba(2, 18, 30, 0.14) 38%, rgba(2, 18, 30, 0.84) 100%);
 }
-.service-form-page .digital-card, .service-form-page .panel-3d { background: var(--card); border: 1px solid var(--service-border); border-top: 3px solid var(--service-accent); border-radius: 8px; box-shadow: var(--shadow-card); transform: none; }
+.service-form-page .digital-card, .service-form-page .panel-3d { background: var(--card); border: 1px solid var(--service-border); border-top: 3px solid var(--accent); border-radius: 8px; box-shadow: var(--shadow-card); transform: none; }
 .service-form-page .digital-card::before { display: none; }
 .service-form-page .digital-card input, .service-form-page .digital-card textarea, .service-form-page .digital-card [role="combobox"] { background: var(--card) !important; border-color: var(--service-border) !important; }
 .service-form-page .digital-card label { color: var(--foreground); font-weight: 600; }
@@ -3634,4 +3634,22 @@ html { font-size: 17px; }
   .services-showcase-title { padding: 0.5rem 1.5rem; }
   .service-showcase-card { padding-top: 1.4rem; }
   .service-showcase-icon { width: 4.4rem; height: 4.4rem; }
+}
+
+/* Kadi za idara/wizara: rangi ya kijani na dhahabu kama Huduma Kuu */
+.digital-page-hero {
+  border-bottom: 4px solid var(--accent);
+}
+.service-dept-card {
+  border-top: 3px solid var(--accent);
+}
+.service-dept-card .icon-badge {
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  color: #fff;
+  box-shadow: 0 12px 26px -12px rgba(4, 120, 87, 0.65);
+}
+.service-dept-card.surface-hover:hover .icon-badge {
+  background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  color: #fff;
 }

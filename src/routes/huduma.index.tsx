@@ -50,7 +50,7 @@ export function HudumaPage({ account = false }: { account?: boolean }) {
             key={d.id}
             to={account ? "/students/huduma/$slug" : "/huduma/$slug"}
             params={{ slug: d.slug }}
-            className={`surface surface-pad surface-hover group ${
+            className={`surface surface-pad surface-hover service-dept-card group ${
               d.slug === mySlug ? "border-primary/50 ring-1 ring-primary/20" : ""
             }`}
           >
