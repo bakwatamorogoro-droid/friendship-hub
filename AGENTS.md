@@ -288,3 +288,8 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Takwimu za wageni zina muundo wa dashibodi: namba kubwa, filters (Leo/Wiki/Mwezi/Mwaka), jumla, chart ya siku 7 na mstari. Namba zinapanda kwa animation.
 - `api/visitor-stats.js` ni Vercel function inayotumia `SUPABASE_SERVICE_ROLE_KEY` kupata jumla za wiki/mwezi/mwaka; frontend inarudi kwenye RPC ya siku 7 ikiwa API haipatikani.
 - Footer ina picha ya jengo la MUM kwa background, logo, tagline, viungo, huduma, mawasiliano na saa za kazi.
+
+## Picha ya jengo kwenye kichwa cha ukurasa (2026-12-07)
+- Kurasa za menyu (Huduma, Matangazo, Kuhusu, Mahafali, Ubunifu, Mikopo, Misiba, Changamoto, huduma/$slug, Jisajili) sasa zina hero ya picha ya jengo kwa upana kamili (`.digital-page-hero--bleed`).
+- Picha `public/mumso-page-hero.jpg` ni crop safi ya picha ya jengo (bila title/bar) inayotumika kwenye hero; `mumso-admin-block.jpg` inabaki kwa matumizi mengine.
+- Hero hii haina animation ya `digital-in` ili picha na title visione mara moja; title na subtitle ziko chini kushoto kama mockup.
