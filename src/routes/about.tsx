@@ -20,8 +20,8 @@ function AboutPage() {
     { icon: Users, title: t("about.duty"), desc: t("about.duty_desc") },
   ];
   return (
-    <div className="page-shell page-shell-narrow py-8 md:py-10">
-      <section className="digital-page-hero">
+    <div className="page-shell page-shell-narrow pb-8 md:pb-10">
+      <section className="digital-page-hero digital-page-hero--bleed">
         <span className="relative z-10 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur">
           MUMSO
         </span>

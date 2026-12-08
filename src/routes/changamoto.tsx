@@ -119,8 +119,8 @@ export function ChangamotoPage({ embedded = false }: { embedded?: boolean }) {
   const dl = useServiceDeadline("changamoto");
 
   return (
-    <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
-      <div className={embedded ? "digital-page-hero !px-5 !py-5" : "digital-page-hero"}>
+    <div className={embedded ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm !pt-0"}>
+      <div className={embedded ? "digital-page-hero !px-5 !py-5" : "digital-page-hero digital-page-hero--bleed"}>
         <h1 className="relative z-10 text-2xl font-bold md:text-3xl">{t("chal.title")}</h1>
         <p className="relative z-10 mt-2 text-primary-foreground/85">{t("chal.lead")}</p>
       </div>

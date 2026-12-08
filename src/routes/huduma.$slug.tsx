@@ -216,7 +216,7 @@ export function DepartmentPage({ account = false }: { account?: boolean }) {
   }
 
   return (
-    <div className={account ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm"}>
+    <div className={account ? "service-form-wrap form-page" : "service-form-wrap page-shell page-shell-form form-page section-y-sm !pt-0"}>
       <Link
         to={account ? "/students/huduma" : "/huduma"}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary"
@@ -224,7 +224,7 @@ export function DepartmentPage({ account = false }: { account?: boolean }) {
         <ArrowLeft className="h-4 w-4" /> {t("dept.all_depts")}
       </Link>
 
-      <div className={account ? "digital-page-hero !px-5 !py-5" : "digital-page-hero"}>
+      <div className={account ? "digital-page-hero !px-5 !py-5" : "digital-page-hero digital-page-hero--bleed"}>
         <div className="relative z-10 flex items-start gap-4">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
             <Building2 className="h-7 w-7" />

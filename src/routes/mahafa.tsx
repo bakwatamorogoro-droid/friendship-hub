@@ -36,8 +36,8 @@ function MahafaPage() {
   }, []);
 
   return (
-    <div className="page-shell page-shell-narrow py-12">
-      <div className="digital-page-hero">
+    <div className="page-shell page-shell-narrow pb-12">
+      <div className="digital-page-hero digital-page-hero--bleed">
         <h1 className="relative z-10 flex items-center gap-3 text-3xl font-black md:text-5xl">
           <GraduationCap className="h-9 w-9" /> {t("grad.title")}
         </h1>

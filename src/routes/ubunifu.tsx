@@ -110,8 +110,8 @@ function UbunifuPage() {
   const { t } = useI18n();
 
   return (
-    <div className="page-shell page-shell-form form-page section-y-sm">
-      <div className="digital-page-hero">
+    <div className="page-shell page-shell-form form-page section-y-sm !pt-0">
+      <div className="digital-page-hero digital-page-hero--bleed">
         <span className="relative z-10 inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 bg-primary-foreground/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em]">
           <Sparkles className="h-3.5 w-3.5" /> {t("inn.soon_badge")}
         </span>

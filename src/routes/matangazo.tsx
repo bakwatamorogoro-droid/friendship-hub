@@ -46,8 +46,8 @@ function MatangazoPage() {
     announcementDate(a).toLocaleDateString(locale, { dateStyle: "long" });
 
   return (
-    <div className="page-shell page-shell-narrow py-12">
-      <div className="digital-page-hero">
+    <div className="page-shell page-shell-narrow pb-12">
+      <div className="digital-page-hero digital-page-hero--bleed">
         <span className="news-badge relative z-10">
           <Megaphone className="h-3.5 w-3.5" /> {t("news.badge")}
         </span>

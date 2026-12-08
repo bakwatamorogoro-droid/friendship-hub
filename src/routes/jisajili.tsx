@@ -197,8 +197,8 @@ function StudentSignupForm() {
   };
 
   return (
-    <div className="service-form-wrap page-shell page-shell-compact form-page section-y-sm">
-      <div className="digital-page-hero">
+    <div className="service-form-wrap page-shell page-shell-compact form-page section-y-sm !pt-0">
+      <div className="digital-page-hero digital-page-hero--bleed">
         <h1 className="relative z-10 flex items-center gap-3 text-3xl font-bold md:text-4xl">
           <GraduationCap className="h-8 w-8" /> {t("signup.title")}
         </h1>
