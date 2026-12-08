@@ -273,3 +273,8 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - `.digital-page-hero` ina mstari wa dhahabu chini; kadi za fomu zina mstari wa dhahabu juu.
 - Kadi za idara kwenye `/huduma` zina `.service-dept-card`: ikoni ya mviringo ya kijani na mstari wa dhahabu juu.
 - Sehemu za nyumbani (Neno la Rais, Habari, Viungo Muhimu) zimehamishwa kutoka cyan/teal kwenda kijani/dhahabu.
+
+## Habari & Matangazo: hali tupu (2026-12-07)
+- Sehemu ya nyumbani ina kichwa chenye `NEWS` badge, kitufe cha kengele, na "Matangazo yote".
+- Hali tupu ina ujumbe "Hakuna Matangazo Bado", maelezo, vitufe vya "Sasisha Habari" na "Tazama Kumbukumbu", na switch ya arifa (`localStorage: mumso_news_notify`).
+- `loadAnnouncements` huitwa upya kwa kitufe cha kusasisha; arifa huomba ruhusa ya browser mara ya kwanza.

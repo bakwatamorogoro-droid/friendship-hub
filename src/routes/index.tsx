@@ -16,6 +16,9 @@ import {
   CalendarDays,
   Briefcase,
   GraduationCap,
+  Bell,
+  RefreshCw,
+  Archive,
 } from "lucide-react";
 import { resolveStorageUrl, useResolvedUrl } from "@/lib/storage-url";
 import { useServiceEnabled, useSiteSettings, useOfficialLinks } from "@/lib/use-site-settings";
@@ -326,14 +329,36 @@ function PresidentBanner() {
 function NewsSection() {
   const { t, locale } = useI18n();
   const [items, setItems] = useState<Announcement[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [notify, setNotify] = useState(false);
+
+  const load = async () => {
+    const rows = await loadAnnouncements({ publishedOnly: true, limit: 6 });
+    const withImgs = await Promise.all(
+      rows.map(async (r) => ({ ...r, image_url: await resolveStorageUrl(r.image_url) })),
+    );
+    setItems(withImgs);
+  };
+
   useEffect(() => {
-    loadAnnouncements({ publishedOnly: true, limit: 6 }).then(async (rows) => {
-      const withImgs = await Promise.all(
-        rows.map(async (r) => ({ ...r, image_url: await resolveStorageUrl(r.image_url) })),
-      );
-      setItems(withImgs);
-    });
+    void load();
+    setNotify(localStorage.getItem("mumso_news_notify") === "1");
   }, []);
+
+  const refresh = async () => {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  };
+
+  const toggleNotify = async () => {
+    const next = !notify;
+    setNotify(next);
+    localStorage.setItem("mumso_news_notify", next ? "1" : "0");
+    if (next && "Notification" in window && Notification.permission === "default") {
+      await Notification.requestPermission();
+    }
+  };
 
   return (
     <section className="border-y border-emerald-100/70 bg-white/60 section-y">
@@ -348,14 +373,77 @@ function NewsSection() {
             </h2>
             <p className="section-sub mt-2">{t("home.news_sub")}</p>
           </div>
-          <Link to="/matangazo">
-            <Button variant="outline" className="font-semibold btn-3d">
-              {t("home.news_all")} <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="news-bell-btn"
+              aria-label={t("home.news_notify")}
+              onClick={toggleNotify}
+            >
+              <Bell className="h-4 w-4" />
+            </button>
+            <Link to="/matangazo">
+              <Button variant="outline" className="font-semibold btn-3d">
+                {t("home.news_all")} <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
         </div>
         {items.length === 0 ? (
-          <p className="empty-state">{t("home.news_empty")}</p>
+          <div className="news-empty">
+            <svg
+              className="news-empty-art"
+              viewBox="0 0 190 140"
+              role="img"
+              aria-label={t("home.news_empty_title")}
+            >
+              <ellipse cx="96" cy="126" rx="58" ry="8" fill="#d1fae5" />
+              <g transform="rotate(-10 88 66)">
+                <rect x="58" y="22" width="58" height="72" rx="9" fill="#fff" stroke="#a7f3d0" />
+                <rect x="70" y="38" width="34" height="5" rx="2.5" fill="#bbf7d0" />
+                <rect x="70" y="50" width="26" height="5" rx="2.5" fill="#d1fae5" />
+                <rect x="70" y="62" width="31" height="5" rx="2.5" fill="#d1fae5" />
+                <circle cx="101" cy="82" r="8" fill="#fbbf24" />
+              </g>
+              <g>
+                <path d="M38 79 L96 56 L96 105 L38 84 Z" fill="#10b981" />
+                <rect x="90" y="70" width="22" height="26" rx="7" fill="#047857" />
+                <path d="M110 72 L132 63 L132 99 L110 92 Z" fill="#fbbf24" />
+                <circle cx="38" cy="82" r="9" fill="#059669" />
+              </g>
+              <g fill="#34d399">
+                <circle cx="143" cy="42" r="5" />
+                <circle cx="158" cy="58" r="3" />
+              </g>
+              <path d="M148 20 L151 28 L159 31 L151 34 L148 42 L145 34 L137 31 L145 28 Z" fill="#fbbf24" />
+              <path d="M31 38 L33 43 L38 45 L33 47 L31 52 L29 47 L24 45 L29 43 Z" fill="#fbbf24" />
+            </svg>
+            <h3 className="news-empty-title">{t("home.news_empty_title")}</h3>
+            <p className="news-empty-text">{t("home.news_empty")}</p>
+            <div className="news-empty-actions">
+              <Button onClick={refresh} disabled={refreshing} className="font-semibold">
+                <RefreshCw className={`mr-2 h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                {t("home.news_refresh")}
+              </Button>
+              <Link to="/matangazo">
+                <Button variant="outline" className="font-semibold">
+                  <Archive className="mr-2 h-4 w-4" /> {t("home.news_archive")}
+                </Button>
+              </Link>
+            </div>
+            <button
+              type="button"
+              className="news-notify"
+              onClick={toggleNotify}
+              aria-pressed={notify}
+            >
+              <Bell className="h-4 w-4" />
+              <span>{t("home.news_notify")}</span>
+              <span className="news-switch" data-on={notify} aria-hidden>
+                <span />
+              </span>
+            </button>
+          </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((a, i) => (

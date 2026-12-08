@@ -93,7 +93,17 @@ const dict: Record<string, { sw: string; en: string }> = {
     en: "Latest updates from the MUMSO leadership.",
   },
   "home.news_all": { sw: "Matangazo yote", en: "All announcements" },
-  "home.news_empty": { sw: "Hakuna matangazo kwa sasa.", en: "No announcements yet." },
+  "home.news_empty_title": { sw: "Hakuna Matangazo Bado", en: "No Announcements Yet" },
+  "home.news_empty": {
+    sw: "Uongozi wa MUMSO haujaposti matangazo mapya. Tafadhali angalia tena hivi karibuni kwa taarifa rasmi, notisi, na matangazo ya wanafunzi.",
+    en: "The MUMSO leadership hasn't posted any updates recently. Check back soon for official news, notices, and student announcements.",
+  },
+  "home.news_refresh": { sw: "Sasisha Habari", en: "Refresh Updates" },
+  "home.news_archive": { sw: "Tazama Kumbukumbu", en: "View Past Archives" },
+  "home.news_notify": {
+    sw: "Washa arifa ili upate taarifa",
+    en: "Turn on notifications to stay updated",
+  },
   "home.news_new": { sw: "Jipya", en: "New" },
   "home.links": { sw: "Viungo Muhimu", en: "Useful Links" },
   "home.links_sub": {

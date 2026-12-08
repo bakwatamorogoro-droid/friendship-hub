@@ -3653,3 +3653,92 @@ html { font-size: 17px; }
   background: linear-gradient(135deg, #34d399 0%, #059669 100%);
   color: #fff;
 }
+
+/* Habari & Matangazo: hali tupu kama mockup */
+.news-bell-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.85rem;
+  border: 1px solid #d1fae5;
+  background: #fff;
+  color: #047857;
+  box-shadow: 0 8px 22px -18px rgba(4, 120, 87, 0.55);
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.news-bell-btn:hover {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  transform: translateY(-1px);
+}
+.news-empty {
+  max-width: 58rem;
+  margin-inline: auto;
+  border-radius: 1.6rem;
+  border: 1px solid rgba(209, 250, 229, 0.95);
+  background: rgba(255, 255, 255, 0.72);
+  padding: clamp(1.8rem, 5vw, 3.2rem) 1.25rem;
+  text-align: center;
+  box-shadow: 0 30px 80px -55px rgba(4, 47, 40, 0.55);
+  backdrop-filter: blur(12px);
+}
+.news-empty-art {
+  width: 11.5rem;
+  height: auto;
+  margin: 0 auto;
+}
+.news-empty-title {
+  margin-top: 0.8rem;
+  color: #0f172a;
+  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
+  font-weight: 800;
+}
+.news-empty-text {
+  max-width: 34rem;
+  margin: 0.55rem auto 0;
+  color: #4b5563;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+.news-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.3rem;
+}
+.news-notify {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.3rem;
+  border: 0;
+  background: transparent;
+  color: #4b5563;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.news-switch {
+  position: relative;
+  display: inline-block;
+  width: 2.45rem;
+  height: 1.35rem;
+  border-radius: 999px;
+  background: #d1d5db;
+  transition: background-color 180ms ease;
+}
+.news-switch > span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: transform 180ms ease;
+}
+.news-switch[data-on="true"] { background: #047857; }
+.news-switch[data-on="true"] > span { transform: translateX(1.1rem); }
