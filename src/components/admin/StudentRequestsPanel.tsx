@@ -88,11 +88,13 @@ export function StudentRequestsPanel({
   onChanged,
   title,
   subtitle,
+  variant = "cards",
 }: {
   requests: DepartmentRequest[];
   onChanged: () => void;
   title?: string;
   subtitle?: string;
+  variant?: "cards" | "table";
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
@@ -278,6 +280,59 @@ export function StudentRequestsPanel({
           <Inbox className="mx-auto mb-2 h-8 w-8 opacity-40" />
           {t("mw.no_requests")}
         </p>
+      ) : variant === "table" ? (
+        <div className="mw-table-wrap">
+          <table className="mw-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Jina la Mwanafunzi</th>
+                <th>Changamoto</th>
+                <th>Tarehe</th>
+                <th>Status</th>
+                <th>Hatua</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((request) => (
+                <tr key={`${request.kind}-${request.id}`}>
+                  <td className="mw-table-id">{request.registrationNumber}</td>
+                  <td>
+                    <strong className="mw-table-name">{request.studentName}</strong>
+                    {request.course && <span className="mw-table-meta">{request.course}</span>}
+                  </td>
+                  <td>
+                    <strong className="mw-table-title">{request.title}</strong>
+                    {request.description && (
+                      <span className="mw-table-desc" title={request.description}>
+                        {request.description}
+                      </span>
+                    )}
+                  </td>
+                  <td className="mw-table-date">
+                    {new Date(request.createdAt).toLocaleDateString("sw-TZ", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric",
+                    })}
+                  </td>
+                  <td>
+                    <StatusBadge status={request.status} />
+                  </td>
+                  <td>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openReply(request, "message")}
+                    >
+                      <MessageSquare className="h-3.5 w-3.5" /> Jibu / Review
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <ul className="mw-list">
           {visible.map((request) => {

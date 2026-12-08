@@ -118,7 +118,8 @@ export function MinistryWorkspace({
     [depts, role.departmentId],
   );
 
-  const sections: Array<{
+  const simplePortal = !role.isNewsMinistry && !role.isCabinet;
+  const allSections: Array<{
     key: Section;
     label: string;
     icon: typeof Inbox;
@@ -144,12 +145,14 @@ export function MinistryWorkspace({
   ];
 
   if (role.isNewsMinistry) {
-    sections.splice(2, 0, {
+    allSections.splice(2, 0, {
       key: "uongozi",
       label: "Maombi ya Viongozi",
       icon: UserCheck,
     });
   }
+
+  const sections = simplePortal ? allSections.slice(0, 2) : allSections;
 
   const initials =
     role.displayName
@@ -229,35 +232,39 @@ export function MinistryWorkspace({
             );
           })}
 
-          <p className="mp-nav-label">Wizara</p>
-          <ul className="mp-ministry-list">
-            {orderedDepts.map((department) => {
-              const active = department.id === role.departmentId;
-              return (
-                <li key={department.id} className={active ? "is-active" : "is-locked"}>
-                  <span className="mp-ministry-dot" aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">{department.name}</span>
-                  {active ? (
-                    <span className="mp-active-badge">Active</span>
-                  ) : (
-                    <Lock className="h-3 w-3 shrink-0 opacity-45" aria-hidden />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          {!simplePortal && (
+            <>
+              <p className="mp-nav-label">Wizara</p>
+              <ul className="mp-ministry-list">
+                {orderedDepts.map((department) => {
+                  const active = department.id === role.departmentId;
+                  return (
+                    <li key={department.id} className={active ? "is-active" : "is-locked"}>
+                      <span className="mp-ministry-dot" aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">{department.name}</span>
+                      {active ? (
+                        <span className="mp-active-badge">Active</span>
+                      ) : (
+                        <Lock className="h-3 w-3 shrink-0 opacity-45" aria-hidden />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
 
-          <p className="mp-nav-label">Malalamiko ya Wanafunzi</p>
-          <button
-            type="button"
-            onClick={exportChallenges}
-            className="mp-nav-item mp-nav-action"
-            disabled={!challengeRows.length}
-          >
-            <Download className="h-4 w-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate">Pakua Changamoto</span>
-            <span className="mp-nav-count">{challengeRows.length}</span>
-          </button>
+              <p className="mp-nav-label">Malalamiko ya Wanafunzi</p>
+              <button
+                type="button"
+                onClick={exportChallenges}
+                className="mp-nav-item mp-nav-action"
+                disabled={!challengeRows.length}
+              >
+                <Download className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">Pakua Changamoto</span>
+                <span className="mp-nav-count">{challengeRows.length}</span>
+              </button>
+            </>
+          )}
         </nav>
 
         <div className="mp-rail-user">
@@ -302,14 +309,15 @@ export function MinistryWorkspace({
 
         <div className="mp-content">
           {section === "maombi" && (
-            <div className={role.isNewsMinistry ? "" : "mp-dashboard-grid"}>
+            <div className={role.isNewsMinistry || simplePortal ? "" : "mp-dashboard-grid"}>
               <StudentRequestsPanel
                 requests={requests}
                 onChanged={onSaved}
                 title={`Changamoto za Wanafunzi — ${deptName}`}
                 subtitle="Maombi, changamoto na mawasiliano ya wanafunzi wa wizara yako."
+                variant={simplePortal ? "table" : "cards"}
               />
-              {!role.isNewsMinistry && noticeManager}
+              {!role.isNewsMinistry && !simplePortal && noticeManager}
             </div>
           )}
 
