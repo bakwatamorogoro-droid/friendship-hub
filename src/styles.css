@@ -3486,7 +3486,7 @@ html { font-size: 17px; }
 @media (max-width: 767px) {
   .home-hero { background-position: center 28%; }
   .home-hero-title { font-size: clamp(2.75rem, 13vw, 4rem); }
-  .home-hero-photo { aspect-ratio: 1.12 / 1; }
+  .home-hero-photo { aspect-ratio: 4 / 3; }
   .home-quickbar {
     display: flex;
     overflow-x: auto;

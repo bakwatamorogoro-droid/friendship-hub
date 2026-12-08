@@ -129,8 +129,8 @@ function Index() {
       <section className="home-hero relative overflow-hidden text-white">
         <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-16 top-10 h-96 w-96 rounded-full bg-cyan-300/15 blur-3xl" />
-        <div className="page-shell relative z-10 grid items-center gap-10 pt-14 pb-36 md:pt-20 md:pb-44 lg:grid-cols-[1.05fr_.95fr]">
-          <div>
+        <div className="page-shell relative z-10 grid items-center gap-8 pt-8 pb-36 md:gap-10 md:pt-20 md:pb-44 lg:grid-cols-[1.05fr_.95fr]">
+          <div className="order-2 lg:order-1">
             <span className="home-eyebrow">
               <span className="home-eyebrow-mark" />
               {t("home.welcome")}
@@ -163,7 +163,7 @@ function Index() {
               </Link>
             </div>
           </div>
-          <div className="relative">
+          <div className="relative order-1 lg:order-2">
             <div className="home-hero-photo">
               <img src="/mumso-admin-block-login.jpg" alt="Jengo la Utawala la MUMSO" />
               <div className="home-live-badge">
