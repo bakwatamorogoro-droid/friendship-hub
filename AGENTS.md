@@ -256,3 +256,9 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
   `files: [{ file, data: base64, encoding: "base64" }]` kwenye `POST /v13/deployments`. Payload ya repo hii ni ~4.8MB na inakubaliwa.
 - Bila `encoding: "base64"`, Vercel huhifadhi base64 kama maandishi na build hushindwa (`package.json: Unexpected token 'e'`).
 - Script: `/workspace/.vercel_deploy_inline.py` (haipo kwenye repo).
+
+## Ukurasa wa mbele kama mockup (2026-12-07)
+- Hero ya `/` (`src/routes/index.tsx`, classes `.home-hero`, `.home-hero-photo`, `.home-quickbar` kwenye `src/styles.css`) ina muonekano wa mockup: gradient ya kijani, maandishi makubwa kushoto, kadi ya picha ya jengo kulia, na quick links tano chini.
+- Picha ya kadi ni `public/mumso-admin-block-login.jpg`; logo ndogo za MUMSO/MUM zinabaki kona ya chini.
+- Quick links: `/viongozi`, `/huduma`, `/matangazo`, `/ubunifu`, `/mahafa`; translations `home.quick_*` kwenye `src/lib/i18n.tsx`.
+- Widget ya MUMSO AI imefichwa kwenye ukurasa wa mwanzo pekee (`AiWidgetGate` inarudisha `null` kwa `/`) ili quick links zisionekane zimezibwa; widget inaendelea kuonekana kwenye kurasa nyingine.

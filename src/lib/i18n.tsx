@@ -62,6 +62,11 @@ const dict: Record<string, { sw: string; en: string }> = {
 
   // ===== Nyumbani / Home =====
   "home.welcome": { sw: "Karibu MUMSO", en: "Welcome to MUMSO" },
+  "home.quick_leaders": { sw: "Uongozi Wetu", en: "Our Leadership" },
+  "home.quick_services": { sw: "Huduma za Wanafunzi", en: "Student Services" },
+  "home.quick_news": { sw: "Habari Mpya", en: "Latest News" },
+  "home.quick_jobs": { sw: "Ajira & Fursa", en: "Jobs & Opportunities" },
+  "home.quick_events": { sw: "Matukio & Mahafali", en: "Events & Graduation" },
   "home.hero_1": { sw: "Karibu", en: "Welcome to" },
   "home.intro": {
     sw: "Mfumo rasmi wa MUMSO unaokuunganisha na viongozi wako — tuma huduma, fuatilia mikopo, na pata habari kwa wakati.",

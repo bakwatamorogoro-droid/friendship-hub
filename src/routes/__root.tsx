@@ -271,10 +271,12 @@ function RootComponent() {
 }
 
 function AiWidgetGate() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const services = useServiceEnabled();
   // MUMSO AI haihitaji ufunguo wowote, kwa hivyo hufanya kazi kila wakati.
   // Menejimenti inaweza kuifunga kwa `ai: false` baada ya kuweka mfumo (huduma nyingine zikiwa washwa).
   const configured = Object.values(services).some(Boolean);
+  if (pathname === "/") return null;
   if (configured && services["ai"] === false) return null;
   return <MumAiWidget />;
 }

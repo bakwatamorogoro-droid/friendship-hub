@@ -14,8 +14,8 @@ import {
   Link2 as LinkIcon,
   ExternalLink,
   CalendarDays,
+  Briefcase,
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { resolveStorageUrl, useResolvedUrl } from "@/lib/storage-url";
 import { useServiceEnabled, useSiteSettings, useOfficialLinks } from "@/lib/use-site-settings";
 import { useI18n } from "@/lib/i18n";
@@ -65,6 +65,14 @@ const services = [
   },
 ] as const;
 
+const quickLinks = [
+  { to: "/viongozi", icon: Users, titleKey: "home.quick_leaders" },
+  { to: "/huduma", icon: MessageSquare, titleKey: "home.quick_services" },
+  { to: "/matangazo", icon: Megaphone, titleKey: "home.quick_news" },
+  { to: "/ubunifu", icon: Briefcase, titleKey: "home.quick_jobs" },
+  { to: "/mahafa", icon: CalendarDays, titleKey: "home.quick_events" },
+] as const;
+
 const PHRASE_KEYS = [
   "home.typewriter_1",
   "home.typewriter_2",
@@ -110,56 +118,36 @@ function Typewriter() {
 }
 
 function Index() {
-  const [slide, setSlide] = useState(0);
-  const [heroImages, setHeroImages] = useState<string[]>([]);
   const enabled = useServiceEnabled();
   const settings = useSiteSettings();
   const logo = useResolvedUrl(settings?.logo_url);
   const mumLogo = useResolvedUrl(settings?.mum_logo_url);
   const { t } = useI18n();
 
-  useEffect(() => {
-    supabase
-      .from("hero_images")
-      .select("url")
-      .order("sort_order", { ascending: true })
-      .then(async ({ data }) => {
-        const urls = await Promise.all((data ?? []).map((r: any) => resolveStorageUrl(r.url)));
-        setHeroImages(urls.filter(Boolean) as string[]);
-      });
-  }, []);
-
-  useEffect(() => {
-    if (heroImages.length < 2) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % heroImages.length), 5000);
-    return () => clearInterval(t);
-  }, [heroImages.length]);
-
   return (
     <div>
-      <section className="relative overflow-hidden bg-[linear-gradient(135deg,#031b2b_0%,#06384f_35%,#0a5a78_70%,#0e7490_100%)]">
-        <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-cyan-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-16 top-10 h-96 w-96 rounded-full bg-sky-300/20 blur-3xl" />
-        <div className="page-shell relative grid items-center gap-10 py-16 pb-28 md:py-24 md:pb-36 lg:grid-cols-2">
-          <div className="text-cyan-50">
-            <span className="mb-4 inline-block rounded-full bg-cyan-300/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-cyan-100 shadow-lg ring-1 ring-cyan-200/30 backdrop-blur">
+      <section className="home-hero relative overflow-hidden text-white">
+        <div className="pointer-events-none absolute -left-24 -top-32 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 top-10 h-96 w-96 rounded-full bg-cyan-300/15 blur-3xl" />
+        <div className="page-shell relative z-10 grid items-center gap-10 pt-14 pb-36 md:pt-20 md:pb-44 lg:grid-cols-[1.05fr_.95fr]">
+          <div>
+            <span className="home-eyebrow">
+              <span className="home-eyebrow-mark" />
               {t("home.welcome")}
             </span>
-            <h1 className="text-[2.6rem] font-black leading-[1.04] tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="home-hero-title">
               {t("home.hero_1")} <br />
-              <span className="bg-gradient-to-r from-cyan-200 via-white to-sky-200 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(34,211,238,0.35)]">
-                MUMSO
-              </span>
+              <span className="text-cyan-200">MUMSO</span>
             </h1>
-            <div className="mt-4 min-h-[3rem] max-w-xl text-lg font-medium text-cyan-50/95 md:text-xl">
+            <div className="home-hero-type">
               <Typewriter />
             </div>
-            <p className="mt-4 max-w-xl text-cyan-50/80">{t("home.intro")}</p>
+            <p className="home-hero-copy">{t("home.intro")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/huduma">
                 <Button
                   size="lg"
-                  className="bg-cyan-300 font-semibold text-cyan-950 shadow-lg shadow-cyan-950/30 hover:bg-cyan-200"
+                  className="bg-cyan-300 font-semibold text-emerald-950 shadow-lg shadow-emerald-950/30 hover:bg-cyan-200"
                 >
                   {t("home.cta_service")} <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
@@ -168,7 +156,7 @@ function Index() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="border-cyan-200/50 bg-transparent font-semibold text-cyan-50 hover:bg-cyan-50 hover:text-cyan-950"
+                  className="border-white/60 bg-transparent font-semibold text-white hover:bg-white hover:text-emerald-950"
                 >
                   {t("home.cta_loan")}
                 </Button>
@@ -176,60 +164,45 @@ function Index() {
             </div>
           </div>
           <div className="relative">
-            <div className="absolute -inset-5 rounded-[2.5rem] bg-gradient-to-tr from-cyan-400/25 via-sky-300/10 to-transparent blur-2xl" />
-            <div className="cine-sheen relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-cyan-200/20 bg-white/10 p-2 shadow-[0_30px_80px_-20px_rgba(8,47,73,0.55)] backdrop-blur-xl">
-              <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-[radial-gradient(circle_at_50%_40%,rgba(34,211,238,0.18),transparent_70%)]">
-                {heroImages.length === 0 && (
-                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/30 via-sky-500/20 to-cyan-950/60" />
-                )}
-                {heroImages.map((src, i) => (
-                  <img
-                    key={i}
-                    src={src}
-                    alt="MUMSO"
-                    className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-[1400ms] ease-in-out ${
-                      i === slide ? `opacity-100 cine-${i % 3}` : "opacity-0"
-                    }`}
-                  />
-                ))}
-                <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-cyan-950/60 px-3 py-1.5 ring-1 ring-cyan-300/30 backdrop-blur">
-                  <span className="avatar-ring h-2 w-2 rounded-full bg-cyan-300" />
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-cyan-50">
-                    MUMSO LIVE
-                  </span>
-                </div>
-                <div className="absolute bottom-3 right-3 flex items-center gap-2">
-                  {logo && (
-                    <img
-                      src={logo}
-                      alt="MUMSO"
-                      className="h-11 w-11 rounded-xl border-2 border-cyan-200/40 bg-white/95 object-contain p-0.5 shadow-lg"
-                    />
-                  )}
-                  {mumLogo && (
-                    <img
-                      src={mumLogo}
-                      alt="MUM"
-                      className="h-11 w-11 rounded-xl border-2 border-cyan-200/40 bg-white/95 object-contain p-0.5 shadow-lg"
-                    />
-                  )}
-                </div>
+            <div className="home-hero-photo">
+              <img src="/mumso-admin-block-login.jpg" alt="Jengo la Utawala la MUMSO" />
+              <div className="home-live-badge">
+                <span className="avatar-ring h-2 w-2 rounded-full bg-cyan-300" />
+                MUMSO LIVE
               </div>
-            </div>
-            <div className="absolute -bottom-4 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-cyan-950/50 px-3 py-1.5 ring-1 ring-cyan-200/20 backdrop-blur">
-              {heroImages.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSlide(i)}
-                  aria-label={`Slide ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === slide ? "w-8 bg-cyan-300" : "w-3 bg-cyan-100/40"
-                  }`}
-                />
-              ))}
+              <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                {logo && (
+                  <img
+                    src={logo}
+                    alt="MUMSO"
+                    className="h-11 w-11 rounded-xl border-2 border-white/70 bg-white/95 object-contain p-0.5 shadow-lg"
+                  />
+                )}
+                {mumLogo && (
+                  <img
+                    src={mumLogo}
+                    alt="MUM"
+                    className="h-11 w-11 rounded-xl border-2 border-white/70 bg-white/95 object-contain p-0.5 shadow-lg"
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
+
+        <div className="page-shell relative z-20 -mt-20 pb-8 md:-mt-36">
+          <div className="home-quickbar">
+            {quickLinks.map((item) => (
+              <Link key={item.to} to={item.to} className="home-quickbar-link">
+                <span className="home-quickbar-icon">
+                  <item.icon className="h-5 w-5" />
+                </span>
+                <span className="home-quickbar-label">{t(item.titleKey)}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 leading-none">
           <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-16 w-full md:h-24">
             <path
