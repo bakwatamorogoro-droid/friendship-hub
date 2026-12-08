@@ -86,9 +86,13 @@ function StatusBadge({ status }: { status: string }) {
 export function StudentRequestsPanel({
   requests,
   onChanged,
+  title,
+  subtitle,
 }: {
   requests: DepartmentRequest[];
   onChanged: () => void;
+  title?: string;
+  subtitle?: string;
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
@@ -178,11 +182,14 @@ export function StudentRequestsPanel({
   return (
     <div className="mw-panel">
       <div className="mw-panel-head">
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Inbox className="h-5 w-5 text-primary" />
-          {t("mw.requests")}
-          <span className="mw-count">{requests.length}</span>
-        </h2>
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-lg font-bold">
+            <Inbox className="h-5 w-5 text-primary" />
+            {title ?? t("mw.requests")}
+            <span className="mw-count">{requests.length}</span>
+          </h2>
+          {subtitle && <p className="mp-panel-subtitle">{subtitle}</p>}
+        </div>
         <div className="mw-filters" role="group" aria-label={t("mw.filter_kind")}>
           <button
             type="button"

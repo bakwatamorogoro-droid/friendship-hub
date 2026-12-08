@@ -2,9 +2,14 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   BadgeCheck,
+  Bell,
+  Building2,
+  ChevronRight,
   ClipboardCheck,
+  Download,
   FileText,
   Inbox,
+  Lock,
   Mail,
   Megaphone,
   MessageSquare,
@@ -47,6 +52,7 @@ import { LettersPanel } from "@/components/admin/LettersPanel";
 import { AnnouncementManager } from "@/components/admin/AnnouncementManager";
 import { LeaderApplicationsPanel } from "@/components/admin/LeaderApplicationsPanel";
 import { buildDepartmentRequests } from "@/lib/department-requests";
+import { downloadCSV, toCSV } from "@/lib/csv";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -63,8 +69,8 @@ type Section =
   | "uongozi";
 
 /**
- * Paneli ya kiongozi: maombi ya wanafunzi wa idara yake, majibu na barua,
- * ufuatiliaji wa wanafunzi, ripoti ya wiki na mawasiliano ya ndani.
+ * Paneli ya kiongozi: ministry portal yenye urambazaji wa kando, maombi ya
+ * wanafunzi, ombi la tangazo, ripoti na mawasiliano ya wizara.
  * Kila idara inaona data yake pekee.
  */
 export function MinistryWorkspace({
@@ -83,16 +89,33 @@ export function MinistryWorkspace({
   onSaved: () => void;
 }) {
   const { t } = useI18n();
-  const [section, setSection] = useState<Section>("maombi");
+  const [section, setSection] = useState<Section>(() =>
+    role.isNewsMinistry ? "matangazo" : "maombi",
+  );
   const deptName = role.departmentName ?? t("mw.my_ministry");
 
-  // Wizara ya Habari ianze kwenye kazi yake kuu: matangazo.
   useEffect(() => {
-    if (role.isNewsMinistry) setSection("matangazo");
+    setSection(role.isNewsMinistry ? "matangazo" : "maombi");
   }, [role.isNewsMinistry]);
+
   const requests = useMemo(
     () => buildDepartmentRequests(deptSubs, challenges, role.departmentId),
     [deptSubs, challenges, role.departmentId],
+  );
+
+  const challengeRows = useMemo(
+    () => requests.filter((request) => request.kind === "changamoto"),
+    [requests],
+  );
+
+  const orderedDepts = useMemo(
+    () =>
+      [...depts].sort((a, b) => {
+        if (a.id === role.departmentId) return -1;
+        if (b.id === role.departmentId) return 1;
+        return String(a.name ?? "").localeCompare(String(b.name ?? ""));
+      }),
+    [depts, role.departmentId],
   );
 
   const sections: Array<{
@@ -101,21 +124,26 @@ export function MinistryWorkspace({
     icon: typeof Inbox;
     count?: number;
   }> = [
-    { key: "maombi", label: t("mw.requests"), icon: Inbox, count: requests.length },
-    { key: "barua", label: t("mw.letters"), icon: Mail },
-    { key: "wanafunzi", label: t("mw.students"), icon: UserRound },
-    { key: "idhini", label: t("mw.approvals"), icon: ClipboardCheck },
-    { key: "nyaraka", label: t("mw.documents"), icon: Paperclip },
-    { key: "ripoti", label: t("mw.report"), icon: FileText },
-    { key: "mawasiliano", label: t("mw.messages"), icon: MessageSquare },
+    {
+      key: "maombi",
+      label: "Changamoto za Wanafunzi",
+      icon: Inbox,
+      count: requests.length,
+    },
+    {
+      key: "matangazo",
+      label: role.isNewsMinistry ? "Matangazo" : "Tuma Ombi la Tangazo",
+      icon: Megaphone,
+    },
+    { key: "ripoti", label: "Pakia Taarifa & Ripoti", icon: FileText },
+    { key: "barua", label: "Barua za Wizara", icon: Mail },
+    { key: "wanafunzi", label: "Wanafunzi", icon: UserRound },
+    { key: "idhini", label: "Idhini", icon: ClipboardCheck },
+    { key: "nyaraka", label: "Nyaraka", icon: Paperclip },
+    { key: "mawasiliano", label: "Mawasiliano", icon: MessageSquare },
   ];
 
   if (role.isNewsMinistry) {
-    sections.splice(1, 0, {
-      key: "matangazo",
-      label: t("mgmt.tab_announce"),
-      icon: Megaphone,
-    });
     sections.splice(2, 0, {
       key: "uongozi",
       label: "Maombi ya Viongozi",
@@ -123,114 +151,212 @@ export function MinistryWorkspace({
     });
   }
 
+  const initials =
+    role.displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join("") || "KG";
+
+  const exportChallenges = () => {
+    if (!challengeRows.length) {
+      toast.info("Hakuna changamoto za kupakua kwa sasa.");
+      return;
+    }
+    downloadCSV(
+      `changamoto-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCSV(
+        challengeRows.map((request) => ({
+          JINA: request.studentName,
+          REG: request.registrationNumber,
+          SIMU: request.phone ?? "",
+          KOZI: request.course ?? "",
+          KICHWA: request.title,
+          MAELEZO: request.description ?? "",
+          HALI: request.status,
+          TAREHE: new Date(request.createdAt).toLocaleString("sw-TZ"),
+        })),
+      ),
+    );
+    toast.success("Changamoto zimepakuliwa.");
+  };
+
+  const noticeManager = (
+    <AnnouncementManager
+      canPublish={role.isNewsMinistry}
+      requestOnly={!role.isNewsMinistry}
+      departmentId={role.departmentId}
+      departmentName={role.departmentName}
+      authorName={role.displayName}
+      authorPosition={role.position}
+    />
+  );
+
   return (
-    <div className="mw-shell">
-      <section className="mgmt-hero">
-        <div className="mgmt-hero-inner flex flex-wrap items-center gap-5">
-          <span className="mgmt-avatar">
-            {role.displayName
-              .split(/\s+/)
-              .filter(Boolean)
-              .slice(0, 2)
-              .map((w) => w[0]?.toUpperCase())
-              .join("") || "KG"}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground/75">
-              {role.position ?? t("mgmt.leader")}
-            </p>
-            <h1 className="mt-1 truncate text-2xl font-black md:text-3xl">{deptName}</h1>
-            <p className="mt-1 text-sm text-primary-foreground/85">
-              {role.displayName || t("mgmt.leader")}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <span className="mgmt-chip">
-              <Inbox className="h-3.5 w-3.5" /> {requests.length} {t("mw.services_short")}
-            </span>
-            <span className="mgmt-chip">
-              <MessageSquare className="h-3.5 w-3.5" /> {challenges.length}{" "}
-              {t("mw.challenges_short")}
-            </span>
-            {role.isNewsMinistry && (
-              <>
-                <span className="mgmt-chip">
-                  <ShieldCheck className="h-3.5 w-3.5" /> Management Mkuu
-                </span>
-                <span className="mgmt-chip">
-                  <Megaphone className="h-3.5 w-3.5" /> {t("news.newsroom")}
-                </span>
-              </>
-            )}
+    <div className="mp-shell">
+      <aside className="mp-rail">
+        <div className="mp-brand">
+          <img src="/mumso-logo.jpg" alt="MUMSO" />
+          <div className="min-w-0">
+            <strong>MUMSO</strong>
+            <span>MINISTRY PORTAL</span>
           </div>
         </div>
-      </section>
 
-      <nav className="mw-tabs" aria-label={t("mw.sections")}>
-        {sections.map((s) => {
-          const Icon = s.icon;
-          const active = section === s.key;
-          return (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => setSection(s.key)}
-              aria-current={active ? "page" : undefined}
-              className={`mw-tab ${active ? "is-active" : ""}`}
-            >
-              <Icon className="h-4 w-4" />
-              <span>{s.label}</span>
-              {s.count !== undefined && <span className="mw-tab-count">{s.count}</span>}
+        <div className="mp-rail-access">
+          <ShieldCheck className="h-4 w-4" />
+          <span>Ufikiaji wa wizara yako pekee</span>
+        </div>
+
+        <nav className="mp-nav" aria-label="Urambazaji wa wizara">
+          <p className="mp-nav-label">Kazi za Wizara</p>
+          {sections.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setSection(item.key)}
+                className={`mp-nav-item ${active ? "is-active" : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                {item.count !== undefined && <span className="mp-nav-count">{item.count}</span>}
+              </button>
+            );
+          })}
+
+          <p className="mp-nav-label">Wizara</p>
+          <ul className="mp-ministry-list">
+            {orderedDepts.map((department) => {
+              const active = department.id === role.departmentId;
+              return (
+                <li key={department.id} className={active ? "is-active" : "is-locked"}>
+                  <span className="mp-ministry-dot" aria-hidden />
+                  <span className="min-w-0 flex-1 truncate">{department.name}</span>
+                  {active ? (
+                    <span className="mp-active-badge">Active</span>
+                  ) : (
+                    <Lock className="h-3 w-3 shrink-0 opacity-45" aria-hidden />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <p className="mp-nav-label">Malalamiko ya Wanafunzi</p>
+          <button
+            type="button"
+            onClick={exportChallenges}
+            className="mp-nav-item mp-nav-action"
+            disabled={!challengeRows.length}
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">Pakua Changamoto</span>
+            <span className="mp-nav-count">{challengeRows.length}</span>
+          </button>
+        </nav>
+
+        <div className="mp-rail-user">
+          <span className="mp-avatar mp-avatar-sm">{initials}</span>
+          <div className="min-w-0">
+            <p className="truncate">{role.displayName || t("mgmt.leader")}</p>
+            <span className="truncate">{role.position ?? deptName}</span>
+          </div>
+        </div>
+      </aside>
+
+      <div className="mp-main">
+        <header className="mp-topbar">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="mp-portal-badge">
+              <Building2 className="h-3.5 w-3.5" /> MUMSO / Wizara
+            </span>
+            <span className="mp-topbar-dept">{deptName}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="mp-access-pill">
+              {role.isNewsMinistry ? (
+                <ShieldCheck className="h-3.5 w-3.5" />
+              ) : (
+                <Lock className="h-3.5 w-3.5" />
+              )}
+              {role.isNewsMinistry ? "Management Mkuu" : "Ufikiaji wa wizara pekee"}
+            </span>
+            <button type="button" className="mp-icon-button" title="Arifa" aria-label="Arifa">
+              <Bell className="h-4 w-4" />
+              {requests.length > 0 && <span className="mp-notify-dot" aria-hidden />}
             </button>
-          );
-        })}
-      </nav>
+            <div className="mp-user">
+              <span className="mp-avatar">{initials}</span>
+              <div className="min-w-0">
+                <strong className="truncate">{role.displayName || t("mgmt.leader")}</strong>
+                <span className="truncate">{role.position ?? deptName}</span>
+              </div>
+            </div>
+          </div>
+        </header>
 
-      {section === "maombi" && <StudentRequestsPanel requests={requests} onChanged={onSaved} />}
+        <div className="mp-content">
+          {section === "maombi" && (
+            <div className={role.isNewsMinistry ? "" : "mp-dashboard-grid"}>
+              <StudentRequestsPanel
+                requests={requests}
+                onChanged={onSaved}
+                title={`Changamoto za Wanafunzi — ${deptName}`}
+                subtitle="Maombi, changamoto na mawasiliano ya wanafunzi wa wizara yako."
+              />
+              {!role.isNewsMinistry && noticeManager}
+            </div>
+          )}
 
-      {section === "barua" && (
-        <LettersPanel
-          requests={requests}
-          onChanged={onSaved}
-          sender={{
-            name: role.displayName,
-            position: role.position ?? undefined,
-            department: role.departmentName ?? undefined,
-          }}
-        />
-      )}
+          {section === "barua" && (
+            <LettersPanel
+              requests={requests}
+              onChanged={onSaved}
+              sender={{
+                name: role.displayName,
+                position: role.position ?? undefined,
+                department: role.departmentName ?? undefined,
+              }}
+            />
+          )}
 
-      {section === "wanafunzi" && (
-        <StudentTracker depts={depts} departmentId={role.departmentId} />
-      )}
+          {section === "wanafunzi" && (
+            <StudentTracker depts={depts} departmentId={role.departmentId} />
+          )}
 
-      {section === "matangazo" && role.isNewsMinistry && (
-        <AnnouncementManager
-          canPublish
-          departmentId={role.departmentId}
-          departmentName={role.departmentName}
-          authorName={role.displayName}
-          authorPosition={role.position}
-        />
-      )}
+          {section === "matangazo" && noticeManager}
 
-      {section === "uongozi" && role.isNewsMinistry && <LeaderApplicationsPanel />}
+          {section === "uongozi" && role.isNewsMinistry && <LeaderApplicationsPanel />}
 
-      {section === "idhini" && (
-        <ApprovalsPanel canDecide={role.isNewsMinistry || role.isAdmin} userId={userId} />
-      )}
+          {section === "idhini" && (
+            <ApprovalsPanel canDecide={role.isNewsMinistry || role.isAdmin} userId={userId} />
+          )}
 
-      {section === "nyaraka" && <DocumentsPanel />}
+          {section === "nyaraka" && <DocumentsPanel />}
 
-      {section === "ripoti" && (
-        <WeeklyReportPanel role={role} deptSubs={deptSubs} challenges={challenges} depts={depts} />
-      )}
+          {section === "ripoti" && (
+            <WeeklyReportPanel
+              role={role}
+              deptSubs={deptSubs}
+              challenges={challenges}
+              depts={depts}
+            />
+          )}
 
-      {section === "mawasiliano" && <MessagingPanel role={role} userId={userId} depts={depts} />}
+          {section === "mawasiliano" && (
+            <MessagingPanel role={role} userId={userId} depts={depts} />
+          )}
 
-      {role.isCabinet && (
-        <CabinetOverview role={role} depts={depts} currentDepartmentId={role.departmentId} />
-      )}
+          {role.isCabinet && (
+            <CabinetOverview role={role} depts={depts} currentDepartmentId={role.departmentId} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -269,8 +395,7 @@ function WeeklyReportPanel({
 
   const reload = () => {
     // Wizara ya Habari na kamati kuu huona ripoti za wizara zote.
-    const scope =
-      role.isCabinet || role.isNewsMinistry ? {} : { departmentId: role.departmentId };
+    const scope = role.isCabinet || role.isNewsMinistry ? {} : { departmentId: role.departmentId };
     loadReports(scope).then(setReports);
   };
 

@@ -34,6 +34,7 @@ import {
   Loader2,
   Megaphone,
   Pencil,
+  Save,
   Send,
   Trash2,
   Undo2,
@@ -103,12 +104,15 @@ export function AnnouncementManager({
   departmentName,
   authorName,
   authorPosition,
+  requestOnly = false,
 }: {
   canPublish: boolean;
   departmentId: string | null;
   departmentName: string | null;
   authorName?: string;
   authorPosition?: string | null;
+  /** Wizara nyingine: fomu ya ombi + preview ya barua rasmi pekee, bila tabs. */
+  requestOnly?: boolean;
 }) {
   const { t, locale } = useI18n();
   const [rows, setRows] = useState<Announcement[]>([]);
@@ -192,7 +196,10 @@ export function AnnouncementManager({
     setReviewNote("");
   };
 
-  const previewTitle = draft.title.trim() || draft.content.trim().split(/\n+/)[0]?.slice(0, 140) || "TANGAZO RASMI LA MUMSO";
+  const previewTitle =
+    draft.title.trim() ||
+    draft.content.trim().split(/\n+/)[0]?.slice(0, 140) ||
+    "TANGAZO RASMI LA MUMSO";
   const previewSubject = draft.subject.trim() || `YAH: ${previewTitle}`;
   const previewDepartment =
     deptNames[draft.requesting_department_id || departmentId || ""] ||
@@ -260,12 +267,9 @@ export function AnnouncementManager({
     }
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const title =
-      draft.title.trim() ||
-      draft.content.trim().split(/\n+/)[0]?.slice(0, 140) ||
-      "";
+  const save = async (e?: React.FormEvent, forcedStatus?: Draft["status"]) => {
+    e?.preventDefault();
+    const title = draft.title.trim() || draft.content.trim().split(/\n+/)[0]?.slice(0, 140) || "";
     if (!title || !draft.content.trim()) {
       toast.error("Maelezo ya tangazo yanahitajika.");
       return;
@@ -274,8 +278,7 @@ export function AnnouncementManager({
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const requestingDepartmentId =
-      draft.requesting_department_id || departmentId || null;
+    const requestingDepartmentId = draft.requesting_department_id || departmentId || null;
     const res = await saveAnnouncement(
       {
         title,
@@ -287,7 +290,7 @@ export function AnnouncementManager({
         announcement_date: draft.announcement_date
           ? new Date(draft.announcement_date).toISOString()
           : new Date().toISOString(),
-        status: canPublish ? draft.status : "pending",
+        status: canPublish ? draft.status : (forcedStatus ?? "pending"),
         author_id: user?.id ?? null,
         author_department_id: requestingDepartmentId,
         reference_no: draft.reference_no || nextAnnouncementReference(rows),
@@ -301,7 +304,13 @@ export function AnnouncementManager({
       toast.error(res.error ?? "Imeshindikana kuhifadhi tangazo.");
       return;
     }
-    toast.success(draft.id ? "Tangazo limehifadhiwa" : t("news.submitted"));
+    toast.success(
+      forcedStatus === "draft"
+        ? "Rasimu imehifadhiwa."
+        : draft.id
+          ? "Tangazo limehifadhiwa"
+          : t("news.submitted"),
+    );
     reset();
     load();
   };
@@ -358,26 +367,31 @@ export function AnnouncementManager({
     announcementDate(a).toLocaleDateString(locale, { dateStyle: "long" });
 
   return (
-    <Tabs defaultValue={canPublish ? "review" : "submit"} className="space-y-6">
-      <TabsList className="flex w-full flex-wrap gap-2 rounded-2xl border border-border bg-card p-1.5">
-        {canPublish && (
-          <TabsTrigger value="review" className="flex-1 gap-2 font-semibold">
-            <CheckCircle2 className="h-4 w-4" />
-            {canPublish ? "Uhariri na Uchapishaji" : t("news.st_pending")}
-            {pending.length > 0 && (
-              <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
-                {pending.length}
-              </span>
-            )}
+    <Tabs
+      defaultValue={canPublish ? "review" : "submit"}
+      className={requestOnly ? "mp-notice-panel" : "space-y-6"}
+    >
+      {!requestOnly && (
+        <TabsList className="flex w-full flex-wrap gap-2 rounded-2xl border border-border bg-card p-1.5">
+          {canPublish && (
+            <TabsTrigger value="review" className="flex-1 gap-2 font-semibold">
+              <CheckCircle2 className="h-4 w-4" />
+              {canPublish ? "Uhariri na Uchapishaji" : t("news.st_pending")}
+              {pending.length > 0 && (
+                <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
+                  {pending.length}
+                </span>
+              )}
+            </TabsTrigger>
+          )}
+          <TabsTrigger value="submit" className="flex-1 gap-2 font-semibold">
+            <Send className="h-4 w-4" /> {canPublish ? "Unda Tangazo" : t("news.submit")}
           </TabsTrigger>
-        )}
-        <TabsTrigger value="submit" className="flex-1 gap-2 font-semibold">
-          <Send className="h-4 w-4" /> {canPublish ? "Unda Tangazo" : t("news.submit")}
-        </TabsTrigger>
-        <TabsTrigger value="all" className="flex-1 gap-2 font-semibold">
-          <Megaphone className="h-4 w-4" /> {t("mgmt.tab_announce")}
-        </TabsTrigger>
-      </TabsList>
+          <TabsTrigger value="all" className="flex-1 gap-2 font-semibold">
+            <Megaphone className="h-4 w-4" /> {t("mgmt.tab_announce")}
+          </TabsTrigger>
+        </TabsList>
+      )}
 
       {/* ===== Uhariri na uchapishaji (Wizara ya Habari / menejimenti) ===== */}
       {canPublish && (
@@ -463,9 +477,25 @@ export function AnnouncementManager({
 
       {/* ===== Kutuma tangazo ===== */}
       <TabsContent value="submit">
+        {requestOnly && (
+          <div className="mp-notice-head">
+            <div>
+              <p className="mp-eyebrow">Wizara ya Habari na Mawasiliano</p>
+              <h2 className="mp-notice-title">Tuma Ombi la Tangazo</h2>
+              <p className="mp-notice-lead">
+                Tuma rasimu ya tangazo kwa Wizara ya Habari kwa ukaguzi na uchapishaji.
+              </p>
+            </div>
+            <span className="mp-notice-ref">{preview.referenceNo}</span>
+          </div>
+        )}
         <div
           className={
-            canPublish ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.95fr)]" : ""
+            requestOnly
+              ? "grid gap-6"
+              : canPublish
+                ? "grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(420px,0.95fr)]"
+                : ""
           }
         >
           <form
@@ -478,9 +508,11 @@ export function AnnouncementManager({
                   ? t("common.edit")
                   : canPublish
                     ? "Tangazo Rasmi la Management Mkuu"
-                    : t("news.submit")}
+                    : requestOnly
+                      ? "Maelezo ya Ombi"
+                      : t("news.submit")}
               </h2>
-              {!canPublish && (
+              {!canPublish && !requestOnly && (
                 <p className="mt-1 text-sm text-muted-foreground">{t("news.submit_lead")}</p>
               )}
             </div>
@@ -492,7 +524,8 @@ export function AnnouncementManager({
                 </p>
                 <p className="mt-1">
                   Andika <strong>maelezo ya tangazo pekee</strong>. Nembo ya MUMSO na MUM, tarehe,
-                  muhuri, watermark na reference number huzalishwa moja kwa moja kwenye tangazo rasmi.
+                  muhuri, watermark na reference number huzalishwa moja kwa moja kwenye tangazo
+                  rasmi.
                 </p>
               </div>
             )}
@@ -659,9 +692,21 @@ export function AnnouncementManager({
                     ? draft.status === "published"
                       ? "Hifadhi & Chapisha"
                       : "Hifadhi Rasimu"
-                    : t("news.submit")}
+                    : requestOnly
+                      ? "Tuma kwa Wizara ya Habari"
+                      : t("news.submit")}
               </Button>
-              {canPublish && (
+              {requestOnly && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saving || uploading}
+                  onClick={() => save(undefined, "draft")}
+                >
+                  <Save className="mr-2 h-4 w-4" /> Hifadhi kama Draft
+                </Button>
+              )}
+              {(canPublish || requestOnly) && (
                 <Button
                   type="button"
                   variant="outline"
@@ -682,7 +727,7 @@ export function AnnouncementManager({
             </div>
           </form>
 
-          {canPublish && (
+          {(canPublish || requestOnly) && (
             <aside className="space-y-3 xl:sticky xl:top-24 xl:self-start">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>

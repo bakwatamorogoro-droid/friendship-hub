@@ -306,3 +306,13 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 **Public detail route:** `matangazo.$id` ni mtoto wa `matangazo` (route tree), kwa hivyo `matangazo.tsx` LAZIMA iwe na `<Outlet/>` na kurudisha `<Outlet/>` kwa pathname yoyote isiyo `/matangazo`; vinginevyo ukurasa wa tangazo huonyesha orodha.
 
 **Ukaguzi:** `npm run build` na `npx tsc --noEmit` hupita. SQL huthibitishwa kwa `pglast.parse_sql`. Migration `20261208150000_news_management_official_notices.sql` ilitumika kwenye project ya Supabase `pnqdykakwmhrnznxogzd` tarehe 2026-12-08 kupitia Management API; safu `reference_no`, `subject`, `requesting_department_id` na `is_management()` zipo live. Kwa mazingira mengine, tumia `APPLY_PENDING_MIGRATIONS.sql` (sehemu hii imeongezwa).
+
+## Ministry portal ya kila wizara (imetumika 2026-12-08)
+`MinistryWorkspace` sasa ni portal yenye rail ya kando (`mp-shell` / `mp-rail`) badala ya tabs za juu pekee. Rail ina:
+- kazi za wizara: Changamoto za Wanafunzi, Tuma Ombi la Tangazo, Pakia Taarifa & Ripoti, Barua, Wanafunzi, Idhini, Nyaraka, Mawasiliano;
+- orodha ya wizara zote, wizara ya sasa ikiwa `Active` (nyingine zina `Lock` — hazibadilishi data);
+- kifungo cha `Pakua Changamoto` (CSV) kinachotumia `downloadCSV`/`toCSV`.
+
+Dashibodi ya wizara isiyo ya Habari ina grid ya `mp-dashboard-grid`: `StudentRequestsPanel` upande wa kushoto na `AnnouncementManager requestOnly` upande wa kulia. `requestOnly` huficha tabs, huonyesha fomu + preview ya barua rasmi, na hutoa `Tuma kwa Wizara ya Habari` (status `pending`) pamoja na `Hifadhi kama Draft` (status `draft`). Wizara ya Habari hutumia `canPublish` kama zamani.
+
+**Muhimu:** kipengele cha `mp-dashboard-grid` huwa single-column chini ya `1280px`; `.mp-shell` huwa single-column chini ya `1100px`. Usirudishe tabs za juu kwenye workspace bila kuangalia rail hii.

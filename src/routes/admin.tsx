@@ -746,14 +746,16 @@ function AdminPage() {
                       <span className="rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold text-cyan-800">
                         Inaonekana kwa wanafunzi
                       </span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setActiveTab("leaders")}
-                      >
-                        <UserPlus className="mr-1 h-4 w-4" /> Sajili Kiongozi
-                      </Button>
+                      {isAdmin && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setActiveTab("leaders")}
+                        >
+                          <UserPlus className="mr-1 h-4 w-4" /> Sajili Kiongozi
+                        </Button>
+                      )}
                     </div>
                   </div>
                   <div className="mt-4 grid gap-3 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end">
@@ -952,8 +954,11 @@ function AdminPage() {
                 <div className="mt-6 max-w-5xl">
                   <AnnouncementManager
                     canPublish={newsroom.isAdmin || newsroom.isNewsMinistry}
+                    requestOnly={!newsroom.isAdmin && !newsroom.isNewsMinistry}
                     departmentId={newsroom.departmentId}
                     departmentName={newsroom.departmentName}
+                    authorName={displayName}
+                    authorPosition={ministry.position}
                   />
                 </div>
               </TabsContent>
