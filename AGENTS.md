@@ -278,3 +278,7 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Sehemu ya nyumbani ina kichwa chenye `NEWS` badge, kitufe cha kengele, na "Matangazo yote".
 - Hali tupu ina ujumbe "Hakuna Matangazo Bado", maelezo, vitufe vya "Sasisha Habari" na "Tazama Kumbukumbu", na switch ya arifa (`localStorage: mumso_news_notify`).
 - `loadAnnouncements` huitwa upya kwa kitufe cha kusasisha; arifa huomba ruhusa ya browser mara ya kwanza.
+
+## Neno la Rais na Viungo Muhimu (2026-12-07)
+- `PresidentBanner` sasa ni kadi ya kijani yenye mpaka wa dhahabu, picha rasmi yenye badge ya "Picha Rasmi", logo halisi ya MUMSO juu kulia, picha ya jengo la chuo kwa mbali, nukuu yenye alama za quotation, kitufe cha "Soma Ujumbe Kamili" kwenda `/viongozi`, na metadata ya mwaka wa masomo.
+- `LinksSection` sasa ni sehemu ya kijani yenye "Mifumo ya Haraka", kadi za kioo zenye logo za taasisi, category pills, na kitufe cha dhahabu cha kufungua kiungo. Category hutambuliwa kwa jina/URL (`linkCategory`).

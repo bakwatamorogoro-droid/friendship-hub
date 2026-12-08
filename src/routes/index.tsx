@@ -19,6 +19,9 @@ import {
   Bell,
   RefreshCw,
   Archive,
+  Quote,
+  Star,
+  Award,
 } from "lucide-react";
 import { resolveStorageUrl, useResolvedUrl } from "@/lib/storage-url";
 import { useServiceEnabled, useSiteSettings, useOfficialLinks } from "@/lib/use-site-settings";
@@ -288,37 +291,57 @@ function PresidentBanner() {
 
   return (
     <section className="page-shell pt-14">
-      <div className="relative overflow-hidden rounded-[2rem] border border-emerald-200/60 bg-[linear-gradient(135deg,#043d33_0%,#065f46_48%,#047857_100%)] text-white shadow-[0_30px_80px_-30px_rgba(4,47,40,0.55)]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(34,211,238,0.25),transparent_45%)]" />
-        <div className="relative grid items-center gap-8 p-7 md:grid-cols-[220px_1fr] md:p-10">
-          <div className="mx-auto md:mx-0">
-            {photo ? (
-              <img
-                src={photo}
-                alt={s?.president_name ?? "Rais wa MUMSO"}
-                className="avatar-ring h-44 w-44 rounded-[1.75rem] border-4 border-emerald-200/30 object-cover shadow-2xl ring-1 ring-emerald-200/20"
-              />
-            ) : (
-              <div className="grid h-44 w-44 place-items-center rounded-[1.75rem] border-4 border-emerald-200/30 bg-white/10">
-                <Users className="h-14 w-14 opacity-80" />
-              </div>
-            )}
+      <div className="president-banner">
+        <div className="president-campus" aria-hidden />
+        <div className="president-content">
+          <div className="president-photo-col">
+            <div className="president-photo-wrap">
+              {photo ? (
+                <img src={photo} alt={s?.president_name ?? "Rais wa MUMSO"} />
+              ) : (
+                <div className="president-photo-empty">
+                  <Users className="h-14 w-14 opacity-70" />
+                </div>
+              )}
+              <span className="president-portrait-badge">
+                <Award className="h-3 w-3" /> {t("home.president_official")}
+              </span>
+            </div>
           </div>
-          <div>
-            <span className="inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-950">
-              {t("home.president_word")}
-            </span>
-            <h2 className="mt-4 text-2xl font-black leading-tight md:text-4xl">
-              {s?.president_name}
-            </h2>
-            <p className="mt-1 font-medium text-emerald-100/85">
-              {s?.president_title ?? t("home.president")}
-            </p>
+
+          <div className="president-main">
+            <div className="president-topline">
+              <span className="president-pill">
+                <Star className="h-3.5 w-3.5" /> {t("home.president_word")}
+              </span>
+              <span className="president-logo" aria-label="MUMSO">
+                <img src="/mumso-logo.jpg" alt="MUMSO" />
+              </span>
+            </div>
+
+            <h2 className="president-name">{s?.president_name}</h2>
+            <p className="president-role">{s?.president_title ?? t("home.president")}</p>
+            <p className="president-org">{t("home.president_org")}</p>
+
             {s?.president_message && (
-              <blockquote className="mt-5 border-l-4 border-amber-300 pl-4 text-base leading-relaxed text-emerald-50/95 whitespace-pre-wrap md:text-lg">
-                “{s.president_message}”
+              <blockquote className="president-quote">
+                <Quote className="president-quote-mark president-quote-mark-open" aria-hidden />
+                <p>{s.president_message}</p>
+                <Quote className="president-quote-mark president-quote-mark-close" aria-hidden />
               </blockquote>
             )}
+
+            <div className="president-actions">
+              <Link to="/viongozi" className="president-btn">
+                {t("home.president_full")} <ArrowRight className="h-4 w-4" />
+              </Link>
+              <span className="president-meta">
+                <CalendarDays className="h-3.5 w-3.5" /> {t("home.president_year")}
+              </span>
+              <span className="president-meta">
+                <Users className="h-3.5 w-3.5" /> {t("home.president_leadership")}
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -489,31 +512,42 @@ function NewsSection() {
   );
 }
 
+function linkCategory(label: string, url: string) {
+  const hay = `${label} ${url}`.toLowerCase();
+  if (/heslb|loan|mikopo|fedha/.test(hay)) return "home.links_cat_loan";
+  if (/admission|udahili|sarisi/.test(hay)) return "home.links_cat_admission";
+  if (/tcu|commission|tume/.test(hay)) return "home.links_cat_commission";
+  if (/website|portal|tovuti/.test(hay)) return "home.links_cat_portal";
+  return "home.links_cat_default";
+}
+
 function LinkCard({ l }: { l: any }) {
   const img = useResolvedUrl(l.image_url);
+  const { t } = useI18n();
+  const category = linkCategory(l.label ?? "", l.url ?? "");
   return (
     <a
       href={l.url}
       target="_blank"
       rel="noreferrer noopener"
-      className="group flex items-center gap-4 rounded-2xl border border-emerald-100/80 bg-white p-4 shadow-[0_18px_50px_-40px_rgba(4,120,87,0.45)] transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-[0_22px_60px_-40px_rgba(4,120,87,0.6)]"
+      className="links-portal-card group"
+      data-cat={category.replace("home.links_cat_", "")}
     >
-      <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50/50 p-1.5">
+      <span className="links-portal-logo">
         {img ? (
-          <img src={img} alt={l.label} loading="lazy" className="h-full w-full object-contain" />
+          <img src={img} alt={l.label} loading="lazy" />
         ) : (
-          <LinkIcon className="h-6 w-6 text-emerald-700" />
+          <LinkIcon className="h-8 w-8 text-emerald-700" />
         )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-foreground transition group-hover:text-emerald-700">
-          {l.label}
-        </p>
-        {l.description && (
-          <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{l.description}</p>
-        )}
-      </div>
-      <ExternalLink className="h-4 w-4 shrink-0 text-emerald-600 transition group-hover:translate-x-0.5" />
+      </span>
+      <span className="links-portal-copy">
+        <span className="links-portal-title">{l.label}</span>
+        {l.description && <span className="links-portal-desc">{l.description}</span>}
+        <span className="links-portal-tag">{t(category)}</span>
+      </span>
+      <span className="links-portal-go" aria-hidden>
+        <ExternalLink className="h-4 w-4" />
+      </span>
     </a>
   );
 }
@@ -523,15 +557,21 @@ function LinksSection() {
   const { t } = useI18n();
   if (links.length === 0) return null;
   return (
-    <section className="page-shell section-y">
-      <div className="section-head">
-        <h2 className="section-title">{t("home.links")}</h2>
-        <p className="section-sub">{t("home.links_sub")}</p>
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {links.map((l: any) => (
-          <LinkCard key={l.id} l={l} />
-        ))}
+    <section className="links-showcase section-y">
+      <div className="links-showcase-bg" aria-hidden />
+      <div className="page-shell relative z-10">
+        <div className="links-showcase-head">
+          <span className="links-showcase-pill">
+            <LinkIcon className="h-3.5 w-3.5" /> {t("home.links_pill")}
+          </span>
+          <h2 className="links-showcase-title">{t("home.links")}</h2>
+          <p className="links-showcase-sub">{t("home.links_sub")}</p>
+        </div>
+        <div className="links-showcase-grid">
+          {links.map((l: any) => (
+            <LinkCard key={l.id} l={l} />
+          ))}
+        </div>
       </div>
     </section>
   );

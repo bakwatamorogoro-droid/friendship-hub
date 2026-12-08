@@ -3742,3 +3742,349 @@ html { font-size: 17px; }
 }
 .news-switch[data-on="true"] { background: #047857; }
 .news-switch[data-on="true"] > span { transform: translateX(1.1rem); }
+
+/* Neno la Rais: muundo wa kadi ya kijani/dhahabu */
+.president-banner {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #d4af37;
+  border-radius: 2rem;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(251, 191, 36, 0.16), transparent 34%),
+    linear-gradient(135deg, #043d33 0%, #065f46 52%, #0a5a41 100%);
+  color: #fff;
+  box-shadow: 0 30px 80px -30px rgba(4, 47, 40, 0.6);
+}
+.president-campus {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 52%;
+  background: url("/mumso-admin-block-bg.jpg") center / cover no-repeat;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+}
+.president-campus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #065f46 0%, rgba(6, 95, 70, 0.35) 45%, rgba(4, 61, 51, 0.55) 100%);
+}
+.president-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem;
+}
+.president-photo-col { display: flex; justify-content: center; }
+.president-photo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 12rem;
+  padding: 0.35rem;
+  border: 2px solid #fbbf24;
+  border-radius: 1rem;
+  background: #f8fafc;
+  box-shadow: 0 22px 45px -22px rgba(0, 0, 0, 0.75);
+}
+.president-photo-wrap img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 0.7rem;
+  display: block;
+}
+.president-photo-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 0.7rem;
+  background: #e2e8f0;
+  color: #065f46;
+}
+.president-portrait-badge {
+  position: absolute;
+  top: -0.85rem;
+  left: -0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+  padding: 0.3rem 0.65rem;
+  color: #064e3b;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.55);
+}
+.president-main { min-width: 0; }
+.president-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.president-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  border-radius: 999px;
+  background: rgba(4, 61, 51, 0.4);
+  padding: 0.35rem 0.8rem;
+  color: #fde68a;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.president-logo {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid rgba(251, 191, 36, 0.7);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.2rem;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
+}
+.president-logo img { width: 100%; height: 100%; object-fit: contain; }
+.president-name {
+  margin-top: 0.85rem;
+  font-size: clamp(1.6rem, 3vw, 2.45rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.president-role {
+  margin-top: 0.4rem;
+  color: #fde68a;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.president-org {
+  margin-top: 0.15rem;
+  color: rgba(236, 253, 245, 0.78);
+  font-size: 0.78rem;
+}
+.president-quote {
+  position: relative;
+  margin-top: 1rem;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 0.9rem;
+  background: rgba(4, 47, 40, 0.35);
+  padding: 1rem 1.9rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.president-quote p { white-space: pre-wrap; }
+.president-quote-mark {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  color: #fbbf24;
+  opacity: 0.9;
+}
+.president-quote-mark-open { top: 0.55rem; left: 0.5rem; }
+.president-quote-mark-close { bottom: 0.55rem; right: 0.5rem; transform: rotate(180deg); }
+.president-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+  margin-top: 1.1rem;
+}
+.president-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+  padding: 0.55rem 1.05rem;
+  color: #064e3b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.president-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -14px rgba(251, 191, 36, 0.8);
+}
+.president-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgba(236, 253, 245, 0.82);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .president-content {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 1.4rem;
+  }
+  .president-photo-wrap { max-width: 10.5rem; }
+  .president-topline { order: -1; }
+  .president-logo { width: 2.9rem; height: 2.9rem; }
+  .president-quote { font-size: 0.88rem; }
+}
+
+/* Viungo Muhimu: mifumo ya haraka kwenye mandhari ya kijani */
+.links-showcase {
+  position: relative;
+  overflow: hidden;
+  background: #043d33;
+  color: #fff;
+}
+.links-showcase-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 61, 51, 0.9) 0%, rgba(4, 61, 51, 0.82) 50%, rgba(4, 61, 51, 0.94) 100%),
+    url("/mumso-admin-block-bg.jpg") center / cover no-repeat;
+}
+.links-showcase-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(60deg, rgba(251, 191, 36, 0.05) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(-60deg, rgba(251, 191, 36, 0.04) 0 1px, transparent 1px 42px);
+  opacity: 0.55;
+}
+.links-showcase-head {
+  max-width: 48rem;
+  margin: 0 auto 2rem;
+  text-align: center;
+}
+.links-showcase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.links-showcase-title {
+  margin-top: 0.75rem;
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.45);
+}
+.links-showcase-sub {
+  margin-top: 0.45rem;
+  color: rgba(236, 253, 245, 0.8);
+  font-size: 0.92rem;
+}
+.links-showcase-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.links-portal-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 8.5rem;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 1.1rem;
+  background: rgba(4, 61, 51, 0.62);
+  padding: 1.15rem;
+  box-shadow: 0 20px 50px -32px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.links-portal-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(251, 191, 36, 0.85);
+  background: rgba(5, 78, 62, 0.78);
+}
+.links-portal-card[data-cat="loan"] {
+  border-color: rgba(96, 165, 250, 0.55);
+  background: rgba(15, 50, 78, 0.62);
+}
+.links-portal-card[data-cat="loan"]:hover {
+  border-color: rgba(147, 197, 253, 0.85);
+  background: rgba(15, 58, 88, 0.78);
+}
+.links-portal-card[data-cat="admission"] {
+  border-color: rgba(45, 212, 191, 0.5);
+}
+.links-portal-logo {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.35rem;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+}
+.links-portal-logo img { width: 100%; height: 100%; object-fit: contain; }
+.links-portal-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; }
+.links-portal-title {
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.links-portal-desc {
+  margin-top: 0.2rem;
+  color: rgba(236, 253, 245, 0.7);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.links-portal-tag {
+  margin-top: 0.55rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  padding: 0.2rem 0.6rem;
+  color: #a7f3d0;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.links-portal-card[data-cat="loan"] .links-portal-tag {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+}
+.links-portal-go {
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fde68a, #fbbf24);
+  color: #064e3b;
+  box-shadow: 0 8px 20px -10px rgba(251, 191, 36, 0.85);
+  transition: transform 180ms ease;
+}
+.links-portal-card:hover .links-portal-go { transform: translate(2px, -2px); }
+@media (max-width: 767px) {
+  .links-showcase-grid { grid-template-columns: 1fr; }
+  .links-portal-logo { width: 4rem; height: 4rem; }
+  .links-portal-card { min-height: 7.5rem; padding: 1rem; }
+}
