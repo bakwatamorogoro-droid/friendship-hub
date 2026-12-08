@@ -19,8 +19,6 @@ const nav = [
   { to: "/ubunifu", key: "nav.innovation" },
   { to: "/mahafa", key: "nav.grad" },
   { to: "/students", key: "nav.students" },
-  { to: "/students/login", key: "nav.student_login" },
-  { to: "/jisajili", key: "nav.register" },
 ] as const;
 
 const exactNav = new Set(["/", "/students", "/students/login"]);
@@ -182,9 +180,7 @@ export function Header() {
               </Button>
             </Link>
           )}
-          {nav
-            .filter((n) => !(!userId && n.to === "/students/login"))
-            .map((n) => (
+          {nav.map((n) => (
             <Link
               key={n.to}
               to={n.to}

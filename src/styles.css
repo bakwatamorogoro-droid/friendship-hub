@@ -3505,3 +3505,133 @@ html { font-size: 17px; }
   .home-quickbar-icon { width: 2.35rem; height: 2.35rem; }
   .home-quickbar-label { font-size: 0.78rem; }
 }
+
+/* Huduma Kuu: muundo wa kadi za kijani kama mockup */
+.services-showcase {
+  position: relative;
+  overflow: hidden;
+  background: #f6fbf8;
+}
+.services-showcase-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, rgba(247, 252, 249, 0.94) 0%, rgba(247, 252, 249, 0.84) 55%, rgba(247, 252, 249, 0.96) 100%),
+    url("/mumso-admin-block-bg.jpg");
+  background-size: cover;
+  background-position: center;
+}
+.services-showcase-head {
+  position: relative;
+  max-width: 48rem;
+  margin: 0 auto 2.2rem;
+  text-align: center;
+}
+.services-showcase-title {
+  display: inline-block;
+  border-radius: 999px;
+  background: #065f46;
+  padding: 0.55rem 2rem;
+  color: #fff;
+  font-size: clamp(1.8rem, 4vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  box-shadow: 0 16px 40px -18px rgba(4, 120, 87, 0.65);
+}
+.services-showcase-sub {
+  margin-top: 0.9rem;
+  color: #1f2937;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.services-showcase-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+  color: #047857;
+}
+.services-showcase-divider span {
+  display: inline-block;
+  width: 4rem;
+  height: 3px;
+  border-radius: 999px;
+  background: #fbbf24;
+}
+.service-showcase-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid #d1fae5;
+  background: #fff;
+  padding: 1.6rem 1.25rem 4.4rem;
+  text-align: center;
+  box-shadow: 0 18px 45px -32px rgba(4, 47, 40, 0.55);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.service-showcase-card:hover {
+  transform: translateY(-4px);
+  border-color: #6ee7b7;
+  box-shadow: 0 24px 55px -30px rgba(4, 120, 87, 0.55);
+}
+.service-showcase-icon {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  color: #fff;
+  box-shadow: 0 14px 30px -12px rgba(4, 120, 87, 0.75);
+}
+.service-showcase-name {
+  margin-top: 1rem;
+  color: #0f172a;
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.service-showcase-rule {
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.55rem;
+  border-radius: 999px;
+  background: #fbbf24;
+}
+.service-showcase-desc {
+  margin-top: 0.75rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.service-showcase-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  border-radius: 999px;
+  background: #065f46;
+  padding: 0.55rem 1.1rem;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background-color 160ms ease;
+}
+.service-showcase-card:hover .service-showcase-btn { background: #047857; }
+.service-showcase-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3.2rem;
+}
+@media (max-width: 767px) {
+  .services-showcase-head { margin-bottom: 1.6rem; }
+  .services-showcase-title { padding: 0.5rem 1.5rem; }
+  .service-showcase-card { padding-top: 1.4rem; }
+  .service-showcase-icon { width: 4.4rem; height: 4.4rem; }
+}

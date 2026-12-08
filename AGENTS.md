@@ -262,3 +262,8 @@ Ili kufungua tena: weka `false`, build, na deploy. Usisahau kufungua pia uthibit
 - Picha ya kadi ni `public/mumso-admin-block-login.jpg`; logo ndogo za MUMSO/MUM zinabaki kona ya chini.
 - Quick links: `/viongozi`, `/huduma`, `/matangazo`, `/ubunifu`, `/mahafa`; translations `home.quick_*` kwenye `src/lib/i18n.tsx`.
 - Widget ya MUMSO AI imefichwa kwenye ukurasa wa mwanzo pekee (`AiWidgetGate` inarudisha `null` kwa `/`) ili quick links zisionekane zimezibwa; widget inaendelea kuonekana kwenye kurasa nyingine.
+
+## Huduma Kuu na menu ya kuingia (2026-12-07)
+- Sehemu ya "Huduma Kuu" kwenye `/` inatumia muundo wa mockup: kichwa cha kijani cha mviringo, mistari ya dhahabu, kadi nne zenye ikoni za mviringo, kitufe cha "Soma zaidi", na mawimbi ya kijani/dhahabu chini (`.services-showcase*` kwenye `src/styles.css`).
+- Kadi ya "Loan Form (HESLB)" (`LoanQuickLink`) imeondolewa kabisa kwenye ukurasa wa mwanzo.
+- "Ingia (Mwanafunzi)" na "Jisajili" zimeondolewa kwenye orodha ya menu; kitufe cha "Ingia" kilichopo pembeni kinabaki.

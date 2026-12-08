@@ -15,6 +15,7 @@ import {
   ExternalLink,
   CalendarDays,
   Briefcase,
+  GraduationCap,
 } from "lucide-react";
 import { resolveStorageUrl, useResolvedUrl } from "@/lib/storage-url";
 import { useServiceEnabled, useSiteSettings, useOfficialLinks } from "@/lib/use-site-settings";
@@ -218,40 +219,52 @@ function Index() {
         </div>
       </section>
 
-      <LoanQuickLink />
-
       <PresidentBanner />
 
       <LeadershipSection />
 
-      <section className="page-shell section-y">
-        <div className="section-head">
-          <h2 className="section-title">{t("home.services")}</h2>
-          <p className="section-sub">{t("home.services_sub")}</p>
-        </div>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {services
-            .filter((s) => {
-              const key = s.to.replace("/", "");
-              return enabled[key] !== false;
-            })
-            .map((s) => (
-              <Link
-                key={s.to}
-                to={s.to}
-                className="surface surface-pad surface-hover group flex flex-col"
-              >
-                <span className="icon-badge">
-                  <s.icon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 text-lg font-semibold text-foreground">{t(s.titleKey)}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{t(s.descKey)}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                  {t("home.read")}{" "}
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </span>
-              </Link>
-            ))}
+      <section className="services-showcase section-y">
+        <div className="services-showcase-bg" aria-hidden />
+        <div className="page-shell relative z-10">
+          <div className="services-showcase-head">
+            <h2 className="services-showcase-title">{t("home.services")}</h2>
+            <p className="services-showcase-sub">{t("home.services_sub")}</p>
+            <div className="services-showcase-divider" aria-hidden>
+              <span />
+              <GraduationCap className="h-5 w-5" />
+              <span />
+            </div>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services
+              .filter((s) => {
+                const key = s.to.replace("/", "");
+                return enabled[key] !== false;
+              })
+              .map((s) => (
+                <Link key={s.to} to={s.to} className="service-showcase-card group">
+                  <span className="service-showcase-icon">
+                    <s.icon className="h-7 w-7" />
+                  </span>
+                  <h3 className="service-showcase-name">{t(s.titleKey)}</h3>
+                  <span className="service-showcase-rule" aria-hidden />
+                  <p className="service-showcase-desc">{t(s.descKey)}</p>
+                  <span className="service-showcase-btn">
+                    {t("home.read")}
+                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
+                  </span>
+                  <svg
+                    className="service-showcase-wave"
+                    viewBox="0 0 400 48"
+                    preserveAspectRatio="none"
+                    aria-hidden
+                  >
+                    <path d="M0,18 C100,36 300,2 400,16 L400,48 L0,48 Z" fill="#fbbf24" />
+                    <path d="M0,30 C100,46 300,12 400,28 L400,48 L0,48 Z" fill="#047857" />
+                  </svg>
+                </Link>
+              ))}
+          </div>
         </div>
       </section>
 
@@ -261,55 +274,6 @@ function Index() {
 
       <DailyVisitors />
     </div>
-  );
-}
-
-function LoanQuickLink() {
-  const { t } = useI18n();
-  const [copied, setCopied] = useState(false);
-  const path = "/mikopo";
-  const copy = async () => {
-    const full = typeof window !== "undefined" ? window.location.origin + path : path;
-    try {
-      await navigator.clipboard.writeText(full);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* ignore */
-    }
-  };
-  return (
-    <section className="page-shell pt-12">
-      <div className="surface surface-pad flex flex-col gap-5 border-cyan-100/80 shadow-[0_24px_70px_-40px_rgba(8,145,178,0.45)] md:flex-row md:items-center md:justify-between">
-        <div className="flex items-start gap-4">
-          <span className="icon-badge">
-            <Wallet className="h-6 w-6" />
-          </span>
-          <div>
-            <h2 className="text-xl md:text-2xl font-bold text-foreground">
-              {t("home.loan_form_title")}
-            </h2>
-            <p className="mt-1 text-sm md:text-base text-muted-foreground">
-              {t("home.loan_form_sub")}
-            </p>
-            <code className="mt-2 inline-block rounded-md bg-secondary px-2 py-1 text-xs text-foreground/80">
-              {path}
-            </code>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/mikopo">
-            <Button size="lg" className="font-semibold">
-              {t("home.loan_open")} <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
-          <Button size="lg" variant="outline" onClick={copy} className="font-semibold">
-            <LinkIcon className="mr-2 h-4 w-4" />{" "}
-            {copied ? t("common.copied") : t("common.copy_link")}
-          </Button>
-        </div>
-      </div>
-    </section>
   );
 }
 
